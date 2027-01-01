@@ -84,6 +84,18 @@ async function main(){
  console.log('PASS two in-world pickups, restart, simultaneous turn-in and exactly one shared payout');
  await send({token:mate.token,leave:true});
  await send({token:reload.token,leave:true});
+ const owner=await join(9);
+ await sleep(90);await poll(owner);
+ await action(owner,'laundry');assert.equal(owner.state.cash,150);
+ if(!owner.state.doors.some(d=>d[0]===108&&d[1])){await action(owner,'door');await sleep(550)}
+ await move(owner,27,26);await action(owner,'night');assert.equal(owner.state.cargo,2);
+ await action(owner,'return');await move(owner,27,12);await move(owner,53,12,115);await move(owner,53,14);
+ if(!owner.state.doors.some(d=>d[0]===109&&d[1])){await action(owner,'door');await sleep(550)}
+ await move(owner,53,26.25);await action(owner,'deliver');
+ assert.equal(owner.state.cash,295);assert.equal(owner.state.heat,1);assert.equal(owner.state.runs,1);
+ await action(owner,'deliver');assert.equal(owner.state.cash,295);
+ await send({token:owner.token,leave:true});
+ console.log('PASS owner pickup, solo fence delivery, heat and duplicate payout prevention');
  const clients=[];
  for(const count of [2,4,8,16,32]){
   while(clients.length<count)clients.push(await join(clients.length+3));

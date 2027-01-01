@@ -20,6 +20,11 @@
  }
  function act(q,action){
   p=q;
+  if(['coupe','truck','sport'].includes(action)){
+   if(chars.some(c=>c.car)||Math.abs(van.speed)>1||Math.hypot(van.x-27,van.z-8)>2||dist(q,hub)>24)return 'Return the empty car to the pickup bay first';
+   assignModel(van,{coupe:154,truck:155,sport:156}[action]);
+   return modelFor(van).name+' · Crew bay'
+  }
   if(action==='return'){
    if(van.owner===q){van.owner=null;van.speed=0}
    reset(q);return 'Returned to Coast Provisions'
@@ -80,7 +85,7 @@
   }
   endBodies();
  }
- const pose=q=>[q.id,+q.x.toFixed(3),+q.z.toFixed(3),+q.a.toFixed(3),+(q.step%TAU).toFixed(2),+q.gait.toFixed(2),q.shirt,q.skin,!!q.car,q.wave>elapsed,q.name];
+ const pose=q=>[q.id,+q.x.toFixed(3),+q.z.toFixed(3),+q.a.toFixed(3),+(q.step%TAU).toFixed(2),+q.gait.toFixed(2),q.shirt,q.skin,!!q.car,q.wave>elapsed,q.name,q.style||0];
  function snapshot(q){
   const car=[van.x,van.z,van.a,van.speed,van.damage,van.fuel,van.owner?.id||0,van.modelId,zones22(van)];
   return {tick:Math.round(elapsed*30),day,weather,car,

@@ -1,3 +1,5 @@
+## Web 24 · Separate Story and Online menus, persistent driver styling, crew garage tunes, business contracts and heat. See README.md for controls.
+
 # Web 23 — Drivetrain hotfix
 
 Prevent dead engines and empty fuel tanks from powering reverse after braking. Added automated regression assertions. No changes to save data.

@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict');
+const e=require('../server/headless.cjs')(true);
+const run=e.run;
+const el=e.el;
+assert.equal(el('campaign24').hidden,false);
+el('body').dataset.server='19';
+run('crewSetup19()');
+el('story24').onclick();
+assert.equal(el('join19').style.display,'none');
+el('back24').onclick();
+assert.equal(el('campaign24').hidden,true);
+assert.equal(el('join19').style.display,'block');
+run(`startCrew19({id:7,token:'test',seq:0,day:18,weather:'CLEAR',cash:350,cargo:0,packs:0,jobs:0,shop:0,runs:0,heat:0,style:31,car:[27,8,0,0,0,100,0,154,[0,0,0,0]],players:[[7,27,14,0,0,0,'#29cdb8','#754630',false,false,'Onyx',31]],locals:[],doors:[]});crewPanel19($('panelContent'));crewHud19();save();`);
+assert.equal(run('missionIndex===story.length'),true);
+assert.equal(run('p.hair'),'#c4c7ca');
+assert.equal(run('modelFor(online19.van).id'),154);
+assert.equal(e.data['harbor-city-save'],undefined);
+assert.equal(e.data['harbor-drive-16'],undefined);
+assert.match(el('panelContent').innerHTML,/Blue Fin/);
+assert.doesNotMatch(el('panelContent').innerHTML,/chapter/i);
+console.log('PASS offline launch, server menu, online avatar, crew vehicle, campaign isolation')

@@ -27,8 +27,15 @@ const fleet=marques.flatMap(([make,codes,...names],brand)=>names.map((name,j)=>{
 }));
 const allRides=fleet.concat(['Aurel Strix','Bayerwerk Tour','Ravello Lido','Solenne Sillage'].map((name,i)=>({id:150+i,type:i<2?'Motorcycle':'Speedboat',name,price:1200+i*800,k:i<2?'bike':'boat',kind:i<2?'bike':'boat',w:[.72,.85,2.34,2.55][i],h:[1.18,1.34,1.6,1.8][i],l:[2.12,2.34,5.7,6.42][i],max:[64,58,33,42][i],accel:11-i,grip:i<2?1.22:.58,drive:i<2?'RWD':'Jet',hp:[128,152,290,420][i],mass:[203,268,1430,1680][i],paint:paints[i+4]})));
 let serial9=0;
-const modelFor=q=>allRides[q?.modelId];
-function assignModel(q,id){let pool=fleet.filter(m=>m.kind===q.kind),m=allRides[id]||pool[(++serial9*17)%pool.length]||fleet[1];q.modelId=m.id;q.kind=m.kind;return q}
+// Crew-only chassis tunes stay outside the campaign dealership and save IDs.
+const crewRides24=[
+ {...fleet[33],id:154,name:'Steinmark Tide RS',hp:480,max:75,accel:12,grip:1.08,drive:'AWD'},
+ {...fleet[25],id:155,name:'Falkenroth Breaker',hp:320,max:52,accel:7.2,grip:.88,drive:'AWD'},
+ {...fleet[45],id:156,name:'Ravello Tempest',hp:570,max:85,accel:14,grip:1.02,drive:'RWD'}
+];
+const ride24=id=>allRides[id]||crewRides24[id-154];
+const modelFor=q=>ride24(q?.modelId);
+function assignModel(q,id){let pool=fleet.filter(m=>m.kind===q.kind),m=ride24(id)||pool[(++serial9*17)%pool.length]||fleet[1];q.modelId=m.id;q.kind=m.kind;return q}
 function coachwork(m,paint,wheel,damage=0,performance=0,fine=true,levels=cleanDamage22){
  const {w,l,h,k,brand:b,ax}=m,X=w/2,Z=l/2,rimCol=wheel==='dark'?'#434859':'#c5cfd3',trim='#13191f',steel='#a9b8c0',glass='#203b52',rod=(a,d,r,c)=>tube(a,d,r,r,c);
  function panel(a,d,e,f,col,out){

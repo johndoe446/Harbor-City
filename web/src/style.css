@@ -230,3 +230,10 @@ body.large19 #jobTitle{font-size:1.2rem}
  #atlasCompass i{height:18px;width:13px}
 }
 @media(min-width:850px) and (min-height:550px){#toast{top:10%}}
+
+#intro #story24{background:#9be4d3;color:#10262c;grid-column:1/-1}
+#campaign24:not([hidden]){display:contents}
+#intro #back24{background:transparent;color:white;border:1px solid #ffffff52;grid-column:1/-1}
+#intro #story24[hidden],#intro #campaign24[hidden]{display:none!important}
+#lobby19 .fits19 label{min-width:0;flex:1}
+#lobby19 .fits19 select{padding:.65rem .3rem}

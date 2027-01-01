@@ -1,13 +1,13 @@
 # Private crew | Development server
 
-The static private game and the server edition use the same Web 20 client (crew wire protocol 19). The static host cannot run a long-lived Node process. PRIVATE CREW appears when the included Node server serves the client. The four-slot server is for trusted local play. No public session, subscription or third-party account is required.
+The static private game and the server edition use the same Web 24 client (crew wire protocol 19). The static host cannot run a long-lived Node process. HARBOR CITY ONLINE appears when the included Node server serves the client. The four-slot server is for trusted local play. No public session, subscription or third-party account is required.
 
 ## Start locally
 
 1. Install Node 24 with node:sqlite. Open a terminal in the extracted folder containing package.json. The prebuilt client and server have no npm runtime dependencies.
 2. Copy server/env.example to .env in the project root. Set HC_INVITE to a new long random private passphrase of at least 12 characters. Do not use a personal password. Keep .env private.
 3. Run `node --env-file=.env server/run.cjs`. Wait for the port message. Open http://127.0.0.1:8080/ in two tabs or separate browser profiles. Keep the terminal open.
-4. Select Private Crew. Each player chooses a different driver name, jacket and skin tone, then enters the same invite. Resume driver uses the exact name and the token saved in this browser profile. For separate devices use an authenticated private HTTPS reverse proxy to loopback and set HC_ORIGIN to that proxy's origin. Do not forward a raw port to the internet.
+4. Select Harbor City Online. Each player chooses a different driver name, jacket and skin tone, then enters the same invite. Resume driver uses the exact name and the token saved in this browser profile. For separate devices use an authenticated private HTTPS reverse proxy to loopback and set HC_ORIGIN to that proxy's origin. Do not forward a raw port to the internet.
 5. Open the front door with F. Walk inside. Each player collects one crate at the counter with F. Leave and turn toward the next marker on the same block. Enter Daybreak Market together. With both players at the counter either may press F to deliver. Both earn $175 once. Repeat from Coast Provisions.
 6. E boards the amber car when it is stopped. The first player drives. The other players ride. Exit while stopped. With no driver, exit and board again to drive. Crew opens with P. Find or recall the car, return to the start, buy a pack at an open counter, or spend a pack to service the stopped car nearby. F away from interactive objects waves. Crew play is passive. The campaign, full traffic and real estate economy remain in solo mode.
 7. Leave through Crew. Stop the server with Ctrl+C.

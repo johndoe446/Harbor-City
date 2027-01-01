@@ -6,11 +6,13 @@ const art=['#29cdb8','#ee7553','#d5a5ff','#efcf71'],skin=['#e5b588','#754630','#
 function start({dbFile,code,port=0,host='127.0.0.1',cap=4,origin,preview=false}){
  if(preview&&host!=='127.0.0.1')throw Error('Preview requires loopback');
  if(!preview&&(!code||code.length<12))throw Error('Set HC_INVITE to at least 12 private characters');
- const db=new DatabaseSync(dbFile);if(db.prepare('PRAGMA user_version').get().user_version>1)throw Error('Newer database schema');
- db.exec(fs.readFileSync('server/001.sql','utf8'));
- const add=db.prepare('INSERT INTO profiles(digest,name,look) VALUES(?,?,?)');
- const profile=db.prepare('SELECT id,name,look,cash,packs,cargo,jobs,seq FROM profiles WHERE digest=?');
- const write=db.prepare('UPDATE profiles SET cash=?,packs=?,cargo=?,jobs=?,seq=? WHERE id=?');
+ const db=new DatabaseSync(dbFile);const schema=db.prepare('PRAGMA user_version').get().user_version;if(schema>2)throw Error('Newer database schema');
+ if(schema===0)db.exec(fs.readFileSync('server/001.sql','utf8'));
+ if(schema<2)db.exec(fs.readFileSync('server/002.sql','utf8'));
+ const account=q=>({cash:q.cash,packs:q.packs,cargo:q.cargo,jobs:q.jobs,style:q.style,shop:q.shop,heat:q.heat,runs:q.runs});
+ const add=db.prepare('INSERT INTO profiles(digest,name,look,style) VALUES(?,?,?,?)');
+ const profile=db.prepare('SELECT id,name,look,cash,packs,cargo,jobs,style,shop,heat,runs,seq FROM profiles WHERE digest=?');
+ const write=db.prepare('UPDATE profiles SET cash=?,packs=?,cargo=?,jobs=?,style=?,shop=?,heat=?,runs=?,seq=? WHERE id=?');
  const engine=require('./headless.cjs')(true);
  const world=engine.run(fs.readFileSync('server/world.js','utf8'));
  const sessions=new Map(),rates=new Map(),startTime=performance.now(),cpu=process.cpuUsage();
@@ -24,7 +26,18 @@ function start({dbFile,code,port=0,host='127.0.0.1',cap=4,origin,preview=false})
   if(seq!==q.seq+1)throw Error('Order');
   const change=new Map([[q,{...q,seq}]]);
   const me=change.get(q);let msg='';
-  if(action==='buy'){
+  if(action==='wash'||action==='laundry'){
+   if(q.shop)msg='Already own a business';
+   else if(q.cash<200)msg='Need $200';
+   else{me.shop=action==='wash'?1:2;me.cash-=200;msg='Business opened · Pick a contract at Coast Provisions'}
+  }else if(action==='salon'||action==='outfit'){
+   if(q.cash<15)msg='Need $15';
+   else{me.cash-=15;me.style=action==='salon'?(q.style&28)|((q.style+1)&3):q.style^16;msg='Style updated · −$15'}
+  }else if(action==='night'||action==='linen'){
+   if(!q.shop||q.cargo||!world.pickup(q))msg='Visit Coast Provisions counter empty-handed with a business';
+   else if(action==='night'&&q.heat>=3)msg='Too much heat · Complete a regular supply run';
+   else{me.cargo=action==='night'?2:3;msg='Order ready · Deliver inside Daybreak Market'}
+  }else if(action==='buy'){
    if(!world.counter(q))msg='Find an open counter';
    else if(q.cash<12||q.packs>=20)msg='Check funds or bag space';
    else{me.cash-=12;me.packs++;msg='Supply pack · −$12'}
@@ -36,8 +49,12 @@ function start({dbFile,code,port=0,host='127.0.0.1',cap=4,origin,preview=false})
    else if(q.cargo)msg='Already carrying a crate';
    else{me.cargo=1;msg='Crate collected · Meet at Daybreak'}
   }else if(action==='deliver'){
-   const buddy=[...sessions.values()].find(v=>v!==q&&v.cargo&&world.delivery(v)&&performance.now()-v.seen<2000);
-   if(!world.delivery(q)||!q.cargo||!buddy)msg='Two couriers with crates needed at Daybreak';
+   const buddy=[...sessions.values()].find(v=>v!==q&&v.cargo===1&&world.delivery(v)&&performance.now()-v.seen<2000);
+   if(world.delivery(q)&&q.cargo>=2){
+    const night=q.cargo===2,pay=night?145:80;
+    me.runs++;me.cash+=pay;me.heat=night?q.heat+1:Math.max(0,q.heat-2);me.cargo=0;
+    msg=(night?'Fence paid':'Supply order complete')+' · +$'+pay
+   }else if(!world.delivery(q)||q.cargo!==1||!buddy)msg='Two couriers with crates needed at Daybreak';
    else{
     change.set(buddy,{...buddy});
     for(const v of change.values()){v.jobs++;v.cargo=0;v.cash+=175}
@@ -47,7 +64,7 @@ function start({dbFile,code,port=0,host='127.0.0.1',cap=4,origin,preview=false})
   const t=performance.now();
   db.exec('BEGIN IMMEDIATE');
   try{
-   for(const v of change.values())write.run(v.cash,v.packs,v.cargo,v.jobs,v.seq,v.id);
+   for(const v of change.values())write.run(v.cash,v.packs,v.cargo,v.jobs,v.style,v.shop,v.heat,v.runs,v.seq,v.id);
    db.exec('COMMIT')
   }catch(err){db.exec('ROLLBACK');throw err}
   for(const [v,next] of change)Object.assign(v,next);
@@ -72,7 +89,7 @@ function start({dbFile,code,port=0,host='127.0.0.1',cap=4,origin,preview=false})
   }
   last=now
  },12);
- const allowed=new Set(['door','ride','wave','return','buy','collect','deliver','repair','recover']);
+ const allowed=new Set(['door','ride','wave','return','buy','collect','deliver','repair','recover','wash','laundry','salon','outfit','night','linen','coupe','truck','sport']);
  const files=new Map(fs.readdirSync('dist').filter(n=>/^[\w.-]+\.(html|css|webp|png|m4a|webmanifest|js)$/.test(n)).map(n=>['/'+n,n]));
  const server=http.createServer(async(req,res)=>{
   const answer=(status,data)=>{
@@ -105,9 +122,10 @@ function start({dbFile,code,port=0,host='127.0.0.1',cap=4,origin,preview=false})
     if(++rate.joins>cap+2)return answer(429,{});
     if(!token){
      if(!preview&&(typeof b.code!=='string'||!crypto.timingSafeEqual(Buffer.from(hash(b.code)),Buffer.from(hash(code)))))return answer(403,{});
+     if(!Number.isInteger(b.style??0)||(b.style??0)<0||(b.style??0)>31)return answer(400,{});
      if(typeof b.name!=='string'||!/^[- A-Za-z0-9_]{2,16}$/.test(b.name)||!Number.isInteger(b.look)||b.look<0||b.look>15)return answer(400,{});
      if(sessions.size>=cap)return answer(409,{});
-     token=crypto.randomBytes(24).toString('hex');key=hash(token);add.run(key,b.name,b.look)
+     token=crypto.randomBytes(24).toString('hex');key=hash(token);add.run(key,b.name,b.look,b.style??0)
     }
     if(!q){
      const row=profile.get(key);if(!row)return answer(401,{});
@@ -116,7 +134,7 @@ function start({dbFile,code,port=0,host='127.0.0.1',cap=4,origin,preview=false})
      q={...row,input:neutral,seat,seen:now,step:0,gait:0,health:100,shirt:art[row.look%4],skin:skin[row.look>>2]};
      world.add(q);sessions.set(key,q)
     }
-    q.seen=now;return answer(200,{token,id:q.id,seq:q.seq,...world.snapshot(q)})
+    q.seen=now;return answer(200,{token,id:q.id,seq:q.seq,...account(q),...world.snapshot(q)})
    }
    if(!q)return answer(401,{});
    if(b.leave){leave(key,q);return answer(200,{})}
@@ -126,7 +144,7 @@ function start({dbFile,code,port=0,host='127.0.0.1',cap=4,origin,preview=false})
    if(b.action&&(!allowed.has(b.action)||!Number.isSafeInteger(b.seq)||b.seq>q.seq+1))return answer(400,{});
    q.seen=now;q.input=i;
    const message=b.action?update(q,b.action,b.seq):'';
-   return answer(200,{...world.snapshot(q),seq:q.seq,message,cash:q.cash,packs:q.packs,cargo:q.cargo,jobs:q.jobs})
+   return answer(200,{...world.snapshot(q),seq:q.seq,message,...account(q)})
   }catch{if(!res.headersSent)answer(503,{error:'Session unavailable'})}
  });
  server.requestTimeout=5000;server.listen(port,host);

@@ -1,4 +1,20 @@
-# Harbor City | Web 23 · Drivetrain hotfix
+# Harbor City | Web 24
+
+Open dist/index.html in a WebGL browser for offline single-player. The standalone build opens the campaign options directly. Existing campaign and quick-save keys are unchanged.
+
+For both modes, install Node.js 24 or later and run the following in this folder.
+
+```sh
+node server/local.cjs
+```
+
+Open http://127.0.0.1:8080 in two separate browser profiles. Use the generated invite printed in your terminal to create each driver. Resume by name on the same device. Back up harbor.sqlite with the server stopped before upgrading. See server/README.md for private network setup. No public server is included.
+
+Online starts at Coast Provisions. Press P or tap CREW to change your look, switch the empty vehicle at the pickup bay or purchase one business for $200. Both businesses use the same order system. At the Coast Provisions counter, open CREW to choose a supply run ($80, lowers heat by two) or Night Freight ($145, raises heat by one). At three heat, complete a supply run to unlock Night Freight again. Use F at the Daybreak counter to finish. F at the first counter instead takes a Double Drop crate requiring a second courier.
+
+Online vehicle options are three chassis tunes based on existing models. The garage is shared per session. Business ownership, orders, heat, cash and appearance persist separately per driver. Businesses and hair changes are menu-based. No dedicated salon or wash interiors yet.
+
+## Earlier versions
 
 Drive into obstacles or vehicles to accumulate localized collision damage. Stop at a garage and use the existing repair interaction for $80, or use Phone roadside assistance for a $45 temporary repair. Damage is saved on owned cars. Web 21 remains at 8574caa46873a19b4ed76d2f6a468f8394a22707.
 

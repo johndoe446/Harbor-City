@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='harbor-city-v23';
+const CACHE='harbor-city-v24';
 const ASSETS=[];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(x=>x.startsWith('harbor-city-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
