@@ -1,0 +1,10 @@
+/Binaries/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+*.xcworkspace/
+*.xcodeproj/
+*.sln
+*.VC.db
+.DS_Store
+__pycache__/

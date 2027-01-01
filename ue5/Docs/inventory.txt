@@ -1,0 +1,17 @@
+../Checkpoints/v19 source bytes excluding inventory 60873725
+.wav 1920156
+.png 62527
+.hcb 57652988
+.tsv 546786
+. source bytes excluding inventory 18030297
+.wav 1920156
+.png 226232
+.hcb 14519753
+.tsv 558784
+v19 saved ZIP bytes 21921547
+HarborCity-UE5-v20.zip 21929112
+HarborCity-UE5-v21.zip 15982538
+HarborCity-UE5-v22.zip 16153700
+HarborCity-UE5-v23.zip 16162484
+HarborCity-UE5-v24.zip 16174181
+HarborCity-UE5-v25.zip 16180487

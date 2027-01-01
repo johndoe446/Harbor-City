@@ -1,0 +1,13 @@
+1942 checked meshes, 1495737 triangles, 7765 road segments
+Driven 10.7258 m
+150 route triggers checked via synthetic arrivals
+PASS
+trajectory -11323671.8479189
+3600 steps ms (min median max) 16.9226340 17.8536925 29.4787810
+max axis deviation cm 0.25
+v17 expanded vertices 4487211 v18 indexed vertices 2827897 quantized assets 1773 reduced tiles 141 far triangles pruned if all proxies selected 89432
+heading 0 v18 -> v19 dynamic car/NPC sections 20 -> 9 and triangles 26168 -> 11134 cards 1
+heading 1.5708 v18 -> v19 dynamic car/NPC sections 20 -> 7 and triangles 26168 -> 11116 cards 0
+heading 3.14159 v18 -> v19 dynamic car/NPC sections 20 -> 8 and triangles 26168 -> 9568 cards 2
+heading 4.71239 v18 -> v19 dynamic car/NPC sections 20 -> 9 and triangles 26168 -> 9594 cards 3
+controller test passed, synth peak 5850

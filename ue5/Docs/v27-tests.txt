@@ -1,0 +1,24 @@
+1942 checked meshes, 1495737 triangles, 7765 road segments
+Driven 9.97972 m
+150 route triggers checked via synthetic arrivals
+PASS
+trajectory -11311018.7372132
+3600 steps ms (min median max) 11.0559390 12.2306875 15.9564690
+v17 expanded vertices 4487211 v18 indexed vertices 2827897 quantized assets 1773 reduced tiles 141 far triangles pruned if all proxies selected 89432
+heading 0 v18 -> v19 dynamic car/NPC sections 20 -> 9 and triangles 26168 -> 11134 cards 1
+heading 1.5708 v18 -> v19 dynamic car/NPC sections 20 -> 7 and triangles 26168 -> 11116 cards 0
+heading 3.14159 v18 -> v19 dynamic car/NPC sections 20 -> 8 and triangles 26168 -> 9568 cards 2
+heading 4.71239 v18 -> v19 dynamic car/NPC sections 20 -> 9 and triangles 26168 -> 9594 cards 3
+controller test passed, synth peak 5850
+PASS dual bank, truncation, invalid state, party, mission, car, recovery spawns 5506 bytes
+decode and corruption checks ms 400.185
+6600 cell queries, full 12817200 planned 357024 resident hits 148963, ms full 13.9385 planned 1.20265
+20 m/s brake, dry 18.573 m, saturated 24.4131 m
+PASS daylight, wetting, drying and saved weather
+PASS payroll, demand, ownership, persistence, purchases, all cards, timed fishing and trial expiry
+PASS menu wrap, trade and v20/v22 record migration
+350 placements, 8 kits, 58430 triangles. Connected stop pairs 150/150
+PASS stress 216000 steps, 208812 driving, 7188 on foot, 19871.6 m integrated, 60 round trips, 72 switches
+PASS 18000 broad-phase comparisons against all cars
+PASS signal phases, vehicle stop and restart, attenuation, obstruction and Doppler math
+Ray tests passed. 20000 BVH comparisons, 1726 static meshes, 216 moving meshes excluded, 1082868/2270401 vertices partly or fully occluded.

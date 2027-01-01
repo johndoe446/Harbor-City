@@ -1,0 +1,1 @@
+{"private":true,"devDependencies":{"terser":"5.51.4"},"scripts":{"build":"cd .. && node tools/build.cjs"}}

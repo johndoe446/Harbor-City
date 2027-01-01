@@ -1,0 +1,30 @@
+full
+trajectory -11311048.1403914
+3600 steps ms (min median max) 20.2108340 22.7150625 42.1451480
+adaptive
+trajectory -11311018.7372132
+3600 steps ms (min median max) 11.7771000 12.5325935 20.4504160
+adaptive
+trajectory -11311018.7372132
+3600 steps ms (min median max) 10.9055680 13.5363160 15.8878930
+full
+trajectory -11311048.1403914
+3600 steps ms (min median max) 19.5553680 22.9606120 24.7054950
+full
+trajectory -11311048.1403914
+3600 steps ms (min median max) 19.5445310 22.7466655 73.1220530
+adaptive
+trajectory -11311018.7372132
+3600 steps ms (min median max) 10.7494430 11.3931730 15.5431630
+adaptive
+trajectory -11311018.7372132
+3600 steps ms (min median max) 10.9541110 12.5336125 14.0791790
+full
+trajectory -11311048.1403914
+3600 steps ms (min median max) 18.4692210 20.0939545 49.9259090
+full
+trajectory -11311048.1403914
+3600 steps ms (min median max) 18.8910780 19.5419970 22.3887350
+adaptive
+trajectory -11311018.7372132
+3600 steps ms (min median max) 10.7100230 11.5295830 12.6062190

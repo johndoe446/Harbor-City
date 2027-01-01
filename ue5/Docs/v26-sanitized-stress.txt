@@ -1,0 +1,2 @@
+PASS stress 216000 steps, 208812 driving, 7188 on foot, 19871.6 m integrated, 60 round trips, 72 switches
+PASS 18000 broad-phase comparisons against all cars

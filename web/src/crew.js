@@ -1,0 +1,168 @@
+'use strict';
+// Co-op is enabled only by the bundled dedicated server. Solo saves and
+// online identities use separate namespaces. No client sends world positions.
+let online19=null;
+async function post19(body){
+ const r=await fetch('/crew',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({v:19,...body}),cache:'no-store',signal:AbortSignal.timeout(4500)});
+ if(!r.ok)throw Error(String(r.status));
+ return r.json()
+}
+function crewSetup19(){
+ const server=document.body.dataset.server;
+ if(!server)return;
+ $('join19').style.display='block';
+ $('join19').onclick=()=>{
+  const panel=$('lobby19');
+  panel.showModal();$('status19').textContent='';
+  if(server==='preview')$('invite19').closest('label').hidden=true;
+  const start=async resume=>{
+   if(online19)return;
+   const name=$('alias19').value.trim(),code=$('invite19').value,look=+$('jacket19').value+4*+$('tone19').value;
+   if(!/^[- A-Za-z0-9_]{2,16}$/.test(name))return $('status19').textContent='Use 2–16 letters, digits, spaces, _ or -.';
+   let key='hc19.'+name,token='';
+   if(resume)try{token=localStorage.getItem(key)||''}catch{}
+   if(resume&&!token)return $('status19').textContent='No profile by that name on this device.';
+   if(!resume)try{if(localStorage.getItem(key))return $('status19').textContent='Use Resume or pick another name.'}catch{}
+   $('create19').disabled=$('rejoin19').disabled=true;
+   $('status19').textContent='Connecting…';
+   try{
+    const s=await post19({join:true,token,name,look,code});
+    let stored=true;try{localStorage.setItem(key,s.token)}catch{stored=false}
+    panel.close();startCrew19(s);
+    if(!stored)notify('Storage blocked · This profile cannot be resumed')
+   }catch(e){
+    $('status19').textContent=({'401':'Profile missing on this server. Try another name.','403':'Check your invite.','409':'This session is full.','426':'Refresh to update the game.'})[e.message]||'Unable to connect. Check your server and retry.'
+   }finally{$('create19').disabled=$('rejoin19').disabled=false}
+  };
+  $('create19').onclick=()=>start(false);$('rejoin19').onclick=()=>start(true);
+  $('cancel19').onclick=()=>panel.close()
+ }
+}
+function startCrew19(s){
+ $('walk18').onclick();cars=[];cops=[];people=[];escort=false;
+ chars[1].x=-20000;
+ const van=spawnCar(27,8,PI/2,'#ffab49','sedan');
+ online19={token:s.token,seq:s.seq,id:s.id,van,actors:new Map(),pending:null,doors:new Set(),cargo:0,packs:0,jobs:0,live:true};
+ document.body.classList.add('crew19');
+ $('phoneBtn').textContent='CREW';$('useBtn').onclick=()=>intent19('ride');
+ $('interactBtn').onclick=useCrew19;$('fireBtn').onclick=()=>{if(!p.car)intent19('wave')};
+ $('pauseBtn').onclick=$('phoneBtn').onclick=()=>openPanel('crew19');
+ qualityScale=.68;missionIndex=story.length;
+ receive19(s,true);notify('Double Drop · Meet inside Coast Provisions');
+ setTimeout(sync19,90)
+}
+function receive19(s,first=false){
+ const n=online19;n.live=true;n.count=s.players.length;n.seq=s.seq;
+ day=s.day;weather=s.weather;
+ if(s.cash!=null){if(s.jobs>n.jobs&&!s.message)notify('Double Drop · +$175');wallet=s.cash;n.cargo=s.cargo;n.packs=s.packs;n.jobs=s.jobs}
+ if(s.message)notify(s.message);
+ const [x,z,a,speed,damage,fuel,driver,modelId,crush22]=s.car;
+ const van=n.van;n.driver=driver;if(van.modelId!==modelId)assignModel(van,modelId);
+ restoreDamage22(van,{damage,crush22});
+ Object.assign(van,{speed,fuel,net:{x,z,a},owner:driver?{}:null});
+ if(first||dist(van,van.net)>8)Object.assign(van,van.net);
+ people=[];const present=new Set();
+ for(const [group,rows] of [[true,s.players],[false,s.locals]])for(const [id,x,z,a,step,gait,shirt,skin,riding,wave,name] of rows){
+  const self=group&&id===n.id,key=(group?'p':'r')+id;
+  let q=self?p:n.actors.get(key);
+  if(!q)q={x,z,a,hair:'#342722',pants:'#21374a',step:0,id};
+  Object.assign(q,{name,net:{x,z,a,step,gait},shirt,skin,car:riding?van:null,wave19:wave,remote19:group});
+  if(self){
+   if(first||dist(p,q.net)>3){Object.assign(p,q.net);camYaw=a;camPos=[x,3,z-4]}
+   if(!riding)velocity=0
+  }else{n.actors.set(key,q);present.add(key);people.push(q)}
+ }
+ for(const key of n.actors.keys())if(!present.has(key))n.actors.delete(key);
+ for(const q of n.doors)q.open18=false;
+ n.doors.clear();
+ for(const [id,open,slide] of s.doors){
+  const lot=tide17.parcels[id];lot.open18=open;lot.slide=slide;n.doors.add(lot)
+ }
+ for(const q of moving18)if(!n.doors.has(q)){q.slide=0;moving18.delete(q)}
+ for(const q of n.doors)moving18.add(q);
+ n.received=performance.now()
+}
+function intent19(action){
+ const n=online19;
+ if(!n||!n.live)return notify('Reconnecting…');
+ if(!n.pending)n.pending={action,seq:n.seq+1};else notify('Previous action pending')
+}
+function controls19(){
+ if(paused||document.hidden)return [0,0,0,false];
+ return [keys.w||keys.arrowup||keys.accel?1:keys.s||keys.arrowdown||keys.rev?-1:-stick.y||padState19?.up||0,
+ keys.a||keys.arrowleft?1:keys.d||keys.arrowright?-1:-stick.x||padState19?.left||0,camYaw,!!(padState19?.run||keys.shift||keys.sprint||p.car&&keys.fire)]
+}
+async function sync19(){
+ const n=online19;if(!n||n.closed)return;
+ const start=performance.now();
+ try{
+  const s=await post19({token:n.token,input:controls19(),...n.pending});
+  if(n.closed||n!==online19)return;
+  if(n.pending&&s.seq>=n.pending.seq)n.pending=null;
+  receive19(s)
+ }catch(e){
+  if(n.closed||n!==online19)return;
+  n.live=false;
+  if(e.message==='401')try{
+   const s=await post19({token:n.token,join:true});if(n.closed||n!==online19)return;receive19(s,true);
+   if(n.pending&&s.seq>=n.pending.seq)n.pending=null
+  }catch{}
+ }
+ if(n===online19&&!n.closed)setTimeout(sync19,n.live?Math.max(38,(paused?350:100)-(performance.now()-start)):1100)
+}
+function crewTick19(dt){
+ elapsed+=dt;if(toastUntil<elapsed)$('toast').classList.remove('show');
+ const n=online19;if(!n.live)return;
+ const mix=1-Math.exp(-dt*18);
+ const [up,left,yaw,run]=controls19();
+ const lag=Math.min(.14,(performance.now()-n.received)/1000);
+ for(const q of [n.van,...people,p]){
+  const t=q.net;let dx=0,dz=0;
+  if(q===p&&!p.car){
+   const f=(run?5.85:2.54)*lag/Math.max(1,Math.hypot(up,left));
+   dx=f*(Math.sin(yaw)*up+Math.cos(yaw)*left);dz=f*(Math.cos(yaw)*up-Math.sin(yaw)*left);
+   if(worldSolid(p,t.x+dx,t.z+dz))dx=dz=0
+  }
+  if(q===n.van){dx=lag*q.speed*Math.sin(t.a);dz=lag*q.speed*Math.cos(t.a);if(worldSolid(q,t.x+dx,t.z+dz,t.a))dx=dz=0}
+  q.x=lerp(q.x,t.x+dx,mix);q.z=lerp(q.z,t.z+dz,mix);q.a+=wrap(t.a-q.a)*mix;
+  if(t.step!=null){q.gait=t.gait;q.step+=wrap(t.step-q.step)*mix}
+  if(q.car){q.x=n.van.x;q.z=n.van.z;q.a=n.van.a}
+ }
+ if(p.car){velocity=Math.abs(p.car.speed);if(elapsed-yawTouched>1.8)camYaw+=wrap(p.car.a-camYaw)*dt*3}
+ if(gpsWaypoint&&dist(p,gpsWaypoint)<5)gpsWaypoint=null;
+ stepFX9(dt)
+}
+function crewGoal19(){
+ const q=tide17.parcels[online19.cargo?109:108];
+ return indoor18()===q?station19(q,1):q.shop
+}
+function crewAction19(){
+ if(doorway18())return 'door';
+ const q=indoor18();if(!counter18(q))return 'wave';
+ return q.id===108&&!online19.cargo?'collect':q.id===109&&online19.cargo?'deliver':'buy'
+}
+function useCrew19(){if(!paused)intent19(crewAction19())}
+function crewHud19(){
+ const n=online19,act=crewAction19(),ride=p.car?n.driver===n.id?'Driver':'Passenger':'On foot';
+ $('missionCounter').textContent=n.live?'DOUBLE DROP  /  '+n.count+' ONLINE':'RECONNECTING';
+ $('jobTitle').textContent=n.cargo?'Daybreak Market':'Coast Provisions';
+ $('jobText').textContent=n.cargo?'Deliver together at the counter.':'Each courier collects a crate inside.';
+ $('distance').textContent=Math.round(dist(p,crewGoal19()))+' m · '+ride;
+ $('interactBtn').textContent=act==='door'?(doorway18().open18?'CLOSE':'OPEN'):act.toUpperCase();
+ $('useBtn').textContent=p.car?'EXIT':'RIDE';$('fireBtn').textContent=p.car?'BRAKE':'WAVE';
+ $('hint').textContent='F · '+$('interactBtn').textContent+(act==='buy'?' $12':'')+'    E · '+(p.car?'Exit':'Ride')+'    P · Crew';
+ $('hint').style.display='block'
+}
+function crewPanel19(out){
+ const n=online19;
+ out.innerHTML='<h2>Private crew</h2><p>'+[p,...people.filter(q=>q.remote19)].map(q=>q.name).join(' · ')+'</p><p>'+n.jobs+' deliveries · '+n.packs+' supply packs · $'+wallet+'</p><p>Collect a crate each at Coast Provisions. Meet inside Daybreak Market to earn $175 each. E boards the amber sedan. F operates doors and counters. Time continues while this menu is open.</p>'+
+ panelButton('go19','Resume')+panelButton('accessCrew19','Controls &amp; access')+panelButton('car19','Find the car',Math.round(dist(p,n.van))+' m away')+panelButton('meet19','Return to Coast Provisions')+panelButton('recall19','Recall empty car','At Coast Provisions, when the car is stopped')+
+ panelButton('service19','Service stopped car · 1 pack','Stand beside it for 40% fuel and up to 30% repair')+
+ (counter18(indoor18())?panelButton('pack19','Purchase a supply pack · $12'):'')+panelButton('exit19','Leave session');
+ $('recall19').onclick=()=>{intent19('recover');closePanel()};
+ $('service19').onclick=()=>{intent19('repair');closePanel()};
+ if(counter18(indoor18()))$('pack19').onclick=()=>{intent19('buy');closePanel()};
+ $('go19').onclick=closePanel;$('accessCrew19').onclick=()=>openPanel('access19');$('car19').onclick=()=>navigatePlace({...n.van,name:'Crew car'});
+ $('meet19').onclick=()=>{intent19('return');closePanel()};
+ $('exit19').onclick=async()=>{n.closed=true;try{await post19({token:n.token,leave:true})}catch{}location.reload()}
+}

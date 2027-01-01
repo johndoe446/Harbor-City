@@ -1,0 +1,48 @@
+# Harbor City | Web 22 · Impact
+
+Drive into obstacles or vehicles to accumulate localized collision damage. Stop at a garage and use the existing repair interaction for $80, or use Phone roadside assistance for a $45 temporary repair. Damage is saved on owned cars. Web 21 remains at 8574caa46873a19b4ed76d2f6a468f8394a22707.
+
+Select Walk Downtown and open Coast Provisions using F or the interaction prompt. Daybreak Market is on the same block. See RELEASE.md for limitations. Web 20 is retained at bf5feca379b13f3adb724b341a0fe404f56a3020.
+
+Development build, December 31, 2026. This branch uses JavaScript, WebGL, Canvas 2D and Web Audio. Node 24 and SQLite power an optional private crew server. The prior Site version and Git revision 5b23a90516d55ef3c02620974020d1fee43f2b98 retain the Web 19 source, build and media. The UE branch remains separate.
+
+## Start playing
+
+Choose Walk Downtown, then Phone → Coastal passport → Coast Run. Visit Breakwater Beach on foot, stop a vehicle at Meridian Port and County Airfield, then walk to Crown Range. Earn $75 for each of the first three stages and $225 at the finish. The phone can restore the next waypoint if you detour. This activity is solo.
+
+
+Select Walk Downtown for the Coast Provisions entrance. Press F or OPEN and walk forward. Approach the counter. Pick a packing shift and walk to each lit color in order. Press F or PACK near the marker. The speed bonus is optional. Three completed shifts and a passport stamp can fund a storefront. Buy a stake at an eligible counter. Order supplies, hire a manager and adjust prices in Manage Shop. Nearby sales use pedestrians. Away from the district, a paid manager uses hourly demand estimates. Keep stock and at least $8 in the register. A shift pauses if funds run out. Skipping hours by resting does not create sales.
+
+Use Phone, then Neighborhood to navigate to owned addresses. Walk into residential buildings, go past the entrance and use PROPERTY. Rest or change a purchased home's palette. Use Phone, then Coastal Passport for 18 counter visits, one in each outlying borough. Choose a stop for GPS. Stamps pay once. Some stores close at night.
+
+On desktop, move with WASD, sprint or brake with Shift, drag to look, use E to enter or exit cars, F to interact, M for map, P for phone, Q to switch protagonists and G to toggle the companion. V changes perspective. T toggles overhead, including physical interior cutaways. Tap TOP to return to 3D. On touch devices use the left stick, context buttons and camera drag. Controls & access contains larger HUD text, high contrast, reduced lightning, look sensitivity, inversion and gamepad dead zone. Standard gamepad support is experimental. Some menus require touch, mouse or keyboard.
+
+## Run your own private crew
+
+Follow [server/README.md](server/README.md). Both solo and Private Crew are available from the Node server. The normal hosted static client runs solo. An owner-only ZIP is separate from normal page loads. Do not publish the ZIP, personal database or server credentials. No public hosting or paid infrastructure has been set up.
+
+## Build and check
+
+Keep dist's existing images, audio and manifest. Use Node 24.24.0 or a compatible Node 24 installation. These commands run from the root.
+
+    npm ci --prefix tools
+    npm run build
+    node tests/media.cjs
+    node tests/region.cjs
+    node tests/coastrun.cjs
+    node tests/perf20.cjs
+    node tests/simulation.cjs
+    node tests/doors.cjs
+    node tests/neighborhood.cjs
+    node tests/circuit.cjs
+    node tests/network.cjs
+    node tests/benchmark.cjs
+    python3 tools/distribute.py
+
+The compiled game lives in dist with index.html as the entry point. For standalone static hosting serve dist from an HTTP origin with the ZIP excluded. For private co-op run the supplied server from the full extracted project. Runtime requires no npm packages. The build tool compresses the scripts in src/index.html order. The distribution script excludes Git, hosting identity, dependencies, runtime databases and secrets. The earlier artwork and AAC conversion utilities are optional. See ASSETS.md.
+
+## Progress and recovery
+
+Solo uses two browser-local slots. Story uses harbor-city-save. Walk Downtown and Quick Drive share harbor-drive-16. Starting fresh and saving replaces that slot. Save from Pause. Purchases and selected events also save. Web 19 stores a previous valid record with a .backup suffix and attempts recovery on malformed JSON or rejected records. Legacy saves without neighborhood data load with an empty portfolio. Local settings use hc-access19. Room caches rebuild from state. These keys are scoped to the browser origin. Clearing site data can permanently remove saves. Story progress still resumes from the chapter boundary. Full save conflict resolution, cloud recovery and rollback of every world entity remain open.
+
+For rollback use the existing Web 19 version or a separate checkout of its commit. Retain the Web 19 save pair first. Older code does not understand the additional addresses or tour fields. Use the corresponding server database and source version together. See RELEASE.md for exact scope, test method and blockers.
