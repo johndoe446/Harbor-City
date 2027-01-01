@@ -311,7 +311,10 @@ struct County {
   double torque=transmission.update(c.speed,in.go,dt)*(1.+.09*c.tune)*(1.-c.damage*.007);
   double acc=in.go*c.speed<0?10.*grip:std::min(m.accel,m.hp*630./(m.mass*std::max(std::abs(c.speed),3.)))*torque;
   double decel=(.53+.002*c.speed*c.speed+(in.boost?9*grip:0))*dt;
-  if((c.fuel>0&&c.damage<96)||in.go*c.speed<0)c.speed+=in.go*std::min(acc,10*grip)*dt;
+  const double previousSpeed=c.speed;
+  const bool opposing=in.go*previousSpeed<0;
+  if((c.fuel>0&&c.damage<96)||opposing)c.speed+=in.go*std::min(acc,10*grip)*dt;
+  if(opposing&&previousSpeed*c.speed<=0)c.speed=0;
   c.speed=std::clamp(std::copysign(std::max(0.,std::abs(c.speed)-decel),c.speed),-10.,m.top*(1.-.0048*c.damage));
   double steer=std::clamp(c.speed*.54/(.61*m.len),-1.6,1.6);
   transmission.steer=Climate::follow(transmission.steer,in.turn,5.,dt);

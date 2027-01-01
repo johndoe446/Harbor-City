@@ -1,3 +1,7 @@
+# Web 23 — Drivetrain hotfix
+
+Prevent dead engines and empty fuel tanks from powering reverse after braking. Added automated regression assertions. No changes to save data.
+
 # Web 22 — Impact
 
 - Four impact regions, velocity-based collision severity, deformed mesh positions and recalculated normals, removable bumpers and mirrors, glass cracking, failed lamps, wheel damage and smoke.

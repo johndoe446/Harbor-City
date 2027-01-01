@@ -67,15 +67,15 @@ function forces13(q,m,up,steer,brake,dt,wet,hard,level){
 }
 function drivePhysics(q,up,left,brake,dt){
  const m=modelFor(q)||fleet[1],wet=weather==='RAIN'||weather==='STORM',boat=m.kind==='boat',hard=boat||paved13(q.x,q.z);
- if(q.fuel<=0||q.damage>=96)up=q.speed*up<0?up:0;
  let steps=Math.ceil(dt*60),t=dt/steps;
  for(let i=0;i<steps;i++){
-  let turn=forces13(q,m,up,left,!!brake,t,wet,hard,q===personalRide?vehicleLevel:0);
+  const throttle=q.fuel<=0||q.damage>=96?(q.speed*up<0?up:0):up;
+  let turn=forces13(q,m,throttle,left,!!brake,t,wet,hard,q===personalRide?vehicleLevel:0);
   if(Math.abs(q.speed)<.015)continue;
   if(Math.abs(turn)>.00001&&!bodyBlock(q,q.x,q.z,q.a+turn))q.a+=turn;
   let travel=q.speed*t,ox=q.x,oz=q.z;
   moveEntity(q,Math.sin(q.a-q.slip)*travel,Math.cos(q.a-q.slip)*travel);
-  q.fuel=clamp(q.fuel-Math.hypot(q.x-ox,q.z-oz)*(.010+.003*Math.abs(up)),0,100)
+  q.fuel=clamp(q.fuel-Math.hypot(q.x-ox,q.z-oz)*(.010+.003*Math.abs(throttle)),0,100)
  }
  if(q.damage>65&&dist(q,p)<40&&Math.random()<dt*8)emit9(q,'smoke',2);
  if(Math.abs(q.speed)>4&&(boat||wet||q.skidding13||!hard))emit9(q,boat||wet?'spray':hard?'smoke':'dust',2);

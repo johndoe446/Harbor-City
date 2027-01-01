@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Run from a local clone. No hosted CI service or paid infrastructure required.
+set -euo pipefail
+cd "$(dirname "$0")"
+(
+ cd web
+ npm --prefix tools ci --ignore-scripts
+ npm run build
+ for test in damage simulation doors region neighborhood circuit coastrun media network; do
+   node "tests/$test.cjs"
+ done
+)
+(cd ue5 && bash Tools/Check.sh)

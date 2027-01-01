@@ -25,5 +25,11 @@ run(`{
  healDamage22(personalRide,100);assert.equal(personalRide.damage,0);assert.ok(zones22(personalRide).every(v=>v===0));
  assert.equal(mesh9(model,a.col,'silver',0,0,true,zones22(personalRide)),intact);
  restoreDamage22(personalRide,{damage:30});assert.equal(personalRide.damage,30);assert.ok(zones22(personalRide).every(v=>v===0));
+ // Disabled powertrains may brake but must never reverse under power.
+ for(const [damage,fuel] of [[100,100],[0,0]]){
+   const disabled={...a,damage,fuel,speed:.04,crush22:[0,0,0,0]};
+   drivePhysics(disabled,-1,0,false,.1);
+   assert.ok(disabled.speed>=0,'disabled drivetrain reversed: '+disabled.speed);
+ }
  console.log('PASS swept car impact, two victims, collision cooldown, deformation, detached mirror, power loss, save, repair and legacy state');
 }`)

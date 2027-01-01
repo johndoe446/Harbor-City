@@ -1,3 +1,7 @@
+# Checkpoint 30 — Drivetrain hotfix
+
+Clamp opposite-throttle braking to zero until the next simulation step. Adds portable regression coverage for failed engines and empty fuel.
+
 # Checkpoint 29 — Impact damage
 
 - Directional collision/crush state, vertex deformation, mechanical penalties, versioned persistence and garage repair.

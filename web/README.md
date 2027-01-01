@@ -1,4 +1,4 @@
-# Harbor City | Web 22 · Impact
+# Harbor City | Web 23 · Drivetrain hotfix
 
 Drive into obstacles or vehicles to accumulate localized collision damage. Stop at a garage and use the existing repair interaction for $80, or use Phone roadside assistance for a $45 temporary repair. Damage is saved on owned cars. Web 21 remains at 8574caa46873a19b4ed76d2f6a468f8394a22707.
 

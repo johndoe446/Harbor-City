@@ -1,5 +1,5 @@
 # Harbor City • After Hours
-## UE 5.6 • development checkpoint 29
+## UE 5.6 • development checkpoint 30
 
 Directional collision damage now deforms native vehicle body mesh vertices, reduces power, steering and grip, persists in schema 4 and resets after paid repairs. Old saves remain readable. The native renderer requires UE 5.6 verification; no tested native executable or native detachable components are supplied. See Docs/v29-tests.txt.
 

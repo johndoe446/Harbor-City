@@ -1,3 +1,7 @@
+# Web 23 development verification
+
+This development branch preserves Web 22. Browser/device validation and FPS benchmarking are outstanding; see repository verification report for actual test outcomes.
+
 # Web 22 impact verification
 
 Built 24 scripts; JS bundle 296389 bytes. Collision/mesh/persistence/repair tests and simulation, doors, region, neighborhood, circuit, network, coast run and media regression suites passed. Network regression used local independent HTTP clients up to 32; rendering and new damage interactions were not individually verified across 32 players. Browser quick drive started and accelerated to 50 MPH; cloud rendering reported 1 FPS, not a device benchmark. No reliable before/after FPS or VRAM measurement. Deformation is procedural and quantized, not full soft-body simulation. Detached pieces are bounded cosmetic debris; component collision shapes are not individually simulated. Bikes and boats lack body deformation. Existing saves load scalar wear without invented impact locations. Online shared vehicle repair is session state; detached debris is not replicated. Release acceptance remains incomplete.
