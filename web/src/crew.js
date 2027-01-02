@@ -45,7 +45,7 @@ function crewSetup19(){
  }
 }
 function startCrew19(s){
- $('walk18').onclick();cars=[];cops=[];people=[];escort=false;
+ activateVenues26();$('walk18').onclick();cars=[];cops=[];people=[];escort=false;
  chars[1].x=-20000;
  const van=spawnCar(27,8,PI/2,'#ffab49','sedan');
  online19={token:s.token,seq:s.seq,id:s.id,van,actors:new Map(),pending:null,doors:new Set(),cargo:0,packs:0,jobs:0,live:true};
@@ -60,20 +60,21 @@ function startCrew19(s){
 function receive19(s,first=false){
  const n=online19;n.live=true;n.count=s.players.length;n.seq=s.seq;
  day=s.day;weather=s.weather;
- if(s.cash!=null){if(s.jobs>n.jobs&&!s.message)notify('Double Drop · +$175');wallet=s.cash;n.cargo=s.cargo;n.packs=s.packs;n.jobs=s.jobs;n.shop=s.shop;n.heat=s.heat;n.runs=s.runs;n.style=s.style}
+ if(s.cash!=null){if(s.jobs>n.jobs&&!s.message)notify('Double Drop · +$175');wallet=s.cash;n.cargo=s.cargo;n.packs=s.packs;n.jobs=s.jobs;n.shop=s.shop;n.heat=s.heat;n.runs=s.runs;n.style=s.style;n.cut=s.cut||0;n.nails=s.nails||0}
  if(s.message)notify(s.message);
- const [x,z,a,speed,damage,fuel,driver,modelId,crush22]=s.car;
- const van=n.van;n.driver=driver;if(van.modelId!==modelId)assignModel(van,modelId);
+ const [x,z,a,speed,damage,fuel,driver,modelId,crush22,dirt26=0]=s.car;
+ const van=n.van;n.driver=driver;if(van.modelId!==modelId)assignModel(van,modelId);van.col=modelId>=157?modelFor(van).paint:'#ffab49';
  restoreDamage22(van,{damage,crush22});
- Object.assign(van,{speed,fuel,net:{x,z,a},owner:driver?{}:null});
+ Object.assign(van,{speed,fuel,grime26:dirt26*.01,net:{x,z,a},owner:driver?{}:null});
  if(first||dist(van,van.net)>8)Object.assign(van,van.net);
  people=[];const present=new Set();
- for(const [group,rows] of [[true,s.players],[false,s.locals]])for(const [id,x,z,a,step,gait,shirt,skin,riding,wave,name,style] of rows){
+ for(const [group,rows] of [[true,s.players],[false,s.locals]])for(const [id,x,z,a,step,gait,shirt,skin,riding,wave,name,style,cut,nails] of rows){
   const self=group&&id===n.id,key=(group?'p':'r')+id;
   let q=self?p:n.actors.get(key);
   if(!q)q={x,z,a,hair:'#342722',pants:'#21374a',step:0,id};
   Object.assign(q,{name,net:{x,z,a,step,gait},shirt,skin,car:riding?van:null,wave19:wave,remote19:group});
   if(group){
+   q.cut26=cut||0;q.nails26=nails||0;
    const shape=(style>>2)&3;
    q.hair=['#302122','#ac5536','#e0b76c','#c4c7ca'][style&3];
    q.shape=[1,.88,1.15,.96][shape];q.height=[1,1,1,1.08][shape];
@@ -146,27 +147,33 @@ function crewTick19(dt){
  stepFX9(dt)
 }
 function crewGoal19(){
- const q=tide17.parcels[online19.cargo?109:108];
+ const q=destination26();
  return indoor18()===q?station19(q,1):q.shop
 }
 function crewAction19(){
  if(doorway18())return 'door';
  const q=indoor18();if(!counter18(q))return 'wave';
+ if(q.venue26)return 'visit';
  return q.id===108&&!online19.cargo?'collect':q.id===109&&online19.cargo?'deliver':'buy'
 }
-function useCrew19(){if(!paused)intent19(crewAction19())}
+function useCrew19(){
+ if(paused)return;
+ const act=crewAction19();
+ if(act==='visit'){openPanel('crew19');counterPanel26($('panelContent'),indoor18())}
+ else intent19(act)
+}
 function crewHud19(){
  const n=online19,act=crewAction19(),ride=p.car?n.driver===n.id?'Driver':'Passenger':'On foot';
  $('missionCounter').textContent=n.live?crewTitle24()+'  /  '+n.count+' ONLINE':'RECONNECTING';
- $('jobTitle').textContent=n.cargo?'Daybreak Market':'Coast Provisions';
- $('jobText').textContent=n.cargo===2?'Meet the fence at the counter.':n.cargo===3?'Deliver supplies at the counter.':n.cargo?'Deliver together at the counter.':n.shop?'Open CREW at the counter for contracts.':'Collect a crate or open CREW for businesses.';
+ $('jobTitle').textContent=destination26().shop.brand;
+ $('jobText').textContent=n.cargo===4?'Visit the receiving counter to hand over towels.':n.cargo===2?'Meet the fence at the counter.':n.cargo===3?'Deliver supplies at the counter.':n.cargo?'Deliver together at the counter.':n.shop?'Open CREW at the counter for contracts.':'Collect a crate or open CREW for businesses.';
  $('distance').textContent=Math.round(dist(p,crewGoal19()))+' m · '+ride;
  $('interactBtn').textContent=act==='door'?(doorway18().open18?'CLOSE':'OPEN'):act.toUpperCase();
  $('useBtn').textContent=p.car?'EXIT':'RIDE';$('fireBtn').textContent=p.car?'BRAKE':'WAVE';
  $('hint').textContent='F · '+$('interactBtn').textContent+(act==='buy'?' $12':'')+'    E · '+(p.car?'Exit':'Ride')+'    P · Crew';
  $('hint').style.display='block'
 }
-function crewTitle24(){return ['DOUBLE DROP','DOUBLE DROP','NIGHT FREIGHT','STOCK RUN'][online19.cargo]}
+function crewTitle24(){return ['DOUBLE DROP','DOUBLE DROP','NIGHT FREIGHT','STOCK RUN','TOWEL EXCHANGE'][online19.cargo]}
 function crewPanel19(out){
  const n=online19;
  const actions=[];
@@ -179,16 +186,17 @@ function crewPanel19(out){
    business+=n.heat<3?add('night','Night Freight · +$145','Contraband for the fence · +1 heat'):'<p>Night Freight locked until heat drops.</p>'
   }else business+='<p>Visit the Coast Provisions counter and open CREW to take an order.</p>'
  }
- const garage='<h3>Crew garage</h3><p>Swap the empty car in the Coast Provisions pickup bay. Damage and fuel carry over.</p>'+crewRides24.map((m,i)=>add(['coupe','truck','sport'][i],m.name,m.hp+' hp · '+m.drive)).join('');
- out.innerHTML='<h2>Harbor City Online</h2><p>'+[p,...people.filter(q=>q.remote19)].map(q=>q.name).join(' · ')+'</p><p>'+n.jobs+' deliveries · '+n.packs+' supply packs · $'+wallet+'</p><p>Collect a crate each at Coast Provisions. Meet inside Daybreak Market to earn $175 each. E boards the amber sedan. F operates doors and counters. Time continues while this menu is open.</p>'+
- panelButton('go19','Resume')+business+'<h3>Personal style</h3>'+add('salon','Hair color · $15','Next · '+['Espresso','Copper','Honey','Silver'][(n.style+1)&3])+add('outfit','Change to '+(n.style&16?'day':'night')+' fit · $15')+garage+panelButton('accessCrew19','Controls &amp; access')+panelButton('car19','Find the car',Math.round(dist(p,n.van))+' m away')+panelButton('meet19','Return to Coast Provisions')+panelButton('recall19','Recall empty car','At Coast Provisions, when the car is stopped')+
+ const garage='<h3>Crew garage</h3><p>Swap the empty car in the Coast Provisions pickup bay. Damage and fuel carry over.</p>'+crewRides24.map((m,i)=>add(['coupe','truck','sport','rally','touring','executive'][i],m.name,m.hp+' hp · '+m.drive)).join('');
+ out.innerHTML='<h2>Harbor City Online</h2><p>'+[p,...people.filter(q=>q.remote19)].map(q=>q.name).join(' · ')+'</p><p>'+n.jobs+' deliveries · '+n.packs+' supply packs · $'+wallet+'</p><p>Collect a crate each at Coast Provisions. Meet inside Daybreak Market to earn $175 each. E boards the crew car. F operates doors and counters. Time continues while this menu is open.</p>'+
+ panelButton('go19','Resume')+panelButton('display26','Advanced display')+'<h3>Visit a storefront</h3>'+pins26().map(v=>panelButton('pin26'+v.id,v.name,Math.round(dist(p,v))+' m · Set GPS')).join('')+business+'<h3>Personal style</h3>'+add('salon','Hair color · $15','Next · '+['Espresso','Copper','Honey','Silver'][(n.style+1)&3])+add('outfit','Change to '+(n.style&16?'day':'night')+' fit · $15')+garage+panelButton('accessCrew19','Controls &amp; access')+panelButton('car19','Find the car',Math.round(dist(p,n.van))+' m away')+panelButton('meet19','Return to Coast Provisions')+panelButton('recall19','Recall empty car','At Coast Provisions, when the car is stopped')+
  panelButton('service19','Service stopped car · 1 pack','Stand beside it for 40% fuel and up to 30% repair')+
  (counter18(indoor18())?panelButton('pack19','Purchase a supply pack · $12'):'')+panelButton('exit19','Leave session');
+ for(const v of pins26())$('pin26'+v.id).onclick=()=>navigatePlace(v);
  for(const id of actions)$('ops24'+id).onclick=()=>{intent19(id);closePanel()};
  $('recall19').onclick=()=>{intent19('recover');closePanel()};
  $('service19').onclick=()=>{intent19('repair');closePanel()};
  if(counter18(indoor18()))$('pack19').onclick=()=>{intent19('buy');closePanel()};
- $('go19').onclick=closePanel;$('accessCrew19').onclick=()=>openPanel('access19');$('car19').onclick=()=>navigatePlace({...n.van,name:'Crew car'});
+ $('display26').onclick=()=>edit26(out);$('go19').onclick=closePanel;$('accessCrew19').onclick=()=>openPanel('access19');$('car19').onclick=()=>navigatePlace({...n.van,name:'Crew car'});
  $('meet19').onclick=()=>{intent19('return');closePanel()};
  $('exit19').onclick=async()=>{n.closed=true;try{await post19({token:n.token,leave:true})}catch{}location.reload()}
 }

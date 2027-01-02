@@ -51,6 +51,7 @@ function drawParcel17(q){
  const ground=core?.145:.026;
  if(!core)surface(x-w/2-.5,z-d/2-.5,w+1,d+1,.022,house?'#83a077':'#9e9e97');
  elevation11(x,z,w,d,h,paint,office?'office':house?'house':'shop',q);
+ envelope26(q,piece,front,span,depth);
  for(let k of [-1,1])piece(k*1.146,.05,.04,.105,2.57,.19,'#35414a');
  piece(0,2.565,.04,2.4,.115,.19,'#35414a');
  if(q.id===108||q.id===109)return market21Store(q);

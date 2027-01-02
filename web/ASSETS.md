@@ -1,3 +1,7 @@
+# Web 26 additions
+
+New architecture, signage, merchandise, furniture, grooming details, wheels, body trim, shader code and visual effects are authored procedurally in src. No new external textures, music, fonts or vehicle models ship with Web 26. Existing media and its prior attribution remain unchanged. No commercial rights review was performed. QA replay requires separately installed @napi-rs/canvas, Mesa EGL/GLES and Pillow. Those packages are absent from the game bundle.
+
 # Web 20 additions
 
 All new content is project-authored code. src/coast-world.js generates the beach, pavement, cargo yard, cranes, tower, runway lights, farm plots and buildings. src/country.js generates the ridge. src/atlas.js draws relief and navigation. src/threshold.js adds domestic fittings. src/spatial.js alters synthesis and playback placement. No additional media or third-party assets are bundled. The inherited rights review below remains open.

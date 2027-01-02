@@ -1,8 +1,8 @@
-# Harbor City | Web 25
+# Harbor City | Web 26
 
 The production build loads in stages and prepares surface textures and reflections before the menu. Touch and lower-memory devices use a 256-square detail map and 512 × 256 sky. Other devices use 512-square detail and a 1024 × 512 sky. HTTPS builds reuse generated maps when cache storage is available. Local files regenerate them. No artificial minimum loading delay.
 
-Run npm run build and then python3 tools/standalone.py to export the offline Story Mode HTML. The full server edition uses dist/index.html.
+Install build tools with `npm --prefix tools ci --ignore-scripts`. Run `npm run build` and then python3 tools/standalone.py to export the offline Story Mode HTML. The full server edition uses dist/index.html.
 
 Open dist/index.html in a WebGL browser for offline single-player. The standalone build opens the campaign options directly. Existing campaign and quick-save keys are unchanged.
 
@@ -16,7 +16,13 @@ Open http://127.0.0.1:8080 in two separate browser profiles. Use the generated i
 
 Online starts at Coast Provisions. Press P or tap CREW to change your look, switch the empty vehicle at the pickup bay or purchase one business for $200. Both businesses use the same order system. At the Coast Provisions counter, open CREW to choose a supply run ($80, lowers heat by two) or Night Freight ($145, raises heat by one). At three heat, complete a supply run to unlock Night Freight again. Use F at the Daybreak counter to finish. F at the first counter instead takes a Double Drop crate requiring a second courier.
 
-Online vehicle options are three chassis tunes based on existing models. The garage is shared per session. Business ownership, orders, heat, cash and appearance persist separately per driver. Businesses and hair changes are menu-based. No dedicated salon or wash interiors yet.
+Online has six shared garage choices. The three new variants reuse existing base chassis with revised geometry and tuning. The server persists driver appearance and orders. The shared vehicle and road dirt last for the session.
+
+From CREW, select a storefront and follow GPS. Use F or the contextual control at the door and again at the counter. Low Tide offers four hair silhouettes ($25) and color ($15). Pearl Nail Studio offers four polish options ($12). Check a purchase by waving near a friend. Spin Cycle offers outfit changes. Park an empty dirty crew car within 20 m of Blue Fin and visit its counter to wash for $10, free for the owner. After buying either business, start a towel exchange at its counter and finish at the other for $105. These locations are Online only. Story keeps the original businesses and missions.
+
+Open Phone → Settings → Advanced display or CREW → Advanced display. Tap a setting to cycle it. Apply stores a browser-local preference shared across modes. Cancel discards the draft. In Story pause and choose Photo mode to adjust orbit, height, distance, lens or lighting and export a PNG. Camera placement is constrained near walls. Exit returns to the session.
+
+For a static site, copy the contents of `dist` without any ZIP archives to the site root. Pages hosts Story only. Use a separate HTTPS origin with private server access for Online. Check RELEASE.md before sharing.
 
 ## Earlier versions
 

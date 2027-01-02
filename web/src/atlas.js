@@ -30,7 +30,7 @@ function paintSymbol(ctx,id,x,y,size,color){
 function symbolTag(key){return '<canvas class="atlasIcon" data-icon="'+key+'" width="44" height="44" aria-hidden="true"></canvas>'}
 function atlasPosition(){return interior?.outside.find(v=>v.person===p)||p}
 function placesOnMap(filter='all',x=atlasPosition().x,z=atlasPosition().z,range=950){
- if(online19)return [{...crewGoal19(),name:online19.cargo?'Daybreak Market':'Coast Provisions',category:'mission',symbol:'M'},...people.filter(q=>q.remote19).map(q=>({x:q.x,z:q.z,name:q.name,category:'service',symbol:'C'})),{x:online19.van.x,z:online19.van.z,name:'Crew sedan',category:'service',symbol:'C'}].filter(q=>filter==='all'||q.category===filter);
+ if(online19)return [{...crewGoal19(),name:destination26().shop.brand,category:'mission',symbol:'M'},...pins26(),...people.filter(q=>q.remote19).map(q=>({x:q.x,z:q.z,name:q.name,category:'service',symbol:'C'})),{x:online19.van.x,z:online19.van.z,name:'Crew car',category:'service',symbol:'C'}].filter(q=>filter==='all'||q.category===filter);
  let list=mapPoints(filter);
  if(filter==='collect'||filter==='all')for(const t of trail19)if(!town19.stamps?.[t.lot])list.push(t);if(filter==='all'||filter==='service'){
   list.push(...atlasPOI);

@@ -215,7 +215,8 @@ function room18(q){
   prop(.95,v-.065,.72,.035,1.64,.38,'#6aabbd');
   for(const k of [-1,1]){
    const u=k*a*.57;
-   if(food){table(u,b*.36,1.35,1.22);
+   if(q.venue26)furniture26(q,k,a,b,prop,furnish);
+   else if(food){table(u,b*.36,1.35,1.22);
     for(let t of [-1,1]){furnish(u,b*.36+t*1.15,.6,.62,.45,accent);prop(u,b*.36+t*1.41,.6,.1,.6,.56,oak)}
    }else if(q.shop?.kind==='wardrobe'){
     furnish(u,b*.34,.94,3.4,.16,oak);
@@ -243,6 +244,7 @@ function drawDoors18(visible){
  for(let j=Math.floor((p.z-100)/32);j<=Math.floor((p.z+100)/32);j++)
  for(const q of buildings18.get(i*2048+j)||[]){
   if(inside!==q&&(inside&&!inside.slide||!visible(q,19,99)))continue;
+  if(!inside&&q.shop&&graphics!=="LOW"&&qualityScale>=.56&&Math.hypot(q.fx-p.x,q.fz-p.z)<prefs26.distance)packets15.push(display26(q));
   if(!inside&&q.shop&&q.id!==108&&q.id!==109&&dist(q,p)<46)packets15.push(signage19(q));
   if(q.slide||inside===q)packets15.push(room18(q).mesh);
   else if(!inside&&Math.hypot(p.x-q.fx,p.z-q.fz)<4.5)room18(q);

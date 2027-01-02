@@ -162,14 +162,39 @@ function frontage12(x,z,w,d,h,style){
 }
 
 // A paused high resolution still, independent of the live frame budget.
+let photoState26=null;
 function photo12(){
- if(modalMode!=='pause'||dead||scene)return;
- const g=graphics,r=qualityScale,cam=camPos.slice(),drops=rainDrops.map(q=>q.y);
+ if(modalMode!=='pause'||dead||scene||online19)return;
  modalMode='photo';$('game').classList.add('photograph');
- try{graphics='ULTRA';qualityScale=1;render()}
- finally{graphics=g;qualityScale=r;camPos=cam;rainDrops.forEach((q,i)=>q.y=drops[i])}
+ const state=photoState26={yaw:camYaw,pitch:camPitch,radius:p.car?10:5.5,lens:54,light:look10};
+ $('lens26').innerHTML='<label>Orbit<input type="range" id="orbit26" min="-180" max="180" value="0"></label><label>Height<input type="range" id="tilt26" min="-30" max="95" value="12"></label><label>Distance<input type="range" id="radius26" min="2" max="16" step=".5" value="'+state.radius+'"></label><label>FOV<input type="range" id="focal26" min="30" max="92" value="54"></label><button id="sky26"></button><button id="snap26">Save PNG</button>';
+ function draw(snap=false){
+  if(state!==photoState26)return;
+  const backup=[graphics,qualityScale,camPos,camEye,camYaw,camPitch,look10,prefs26,cameraMode,blur9];
+  try{
+   graphics='ULTRA';qualityScale=1;camPos=camPos.slice();cameraMode='THIRD';blur9=false;
+   camYaw=state.yaw;camPitch=state.pitch;look10=state.light;prefs26={...prefs26,fov:state.lens};
+   $('sky26').textContent=looks10[look10];render();
+   if(snap)canvas.toBlob(blob=>{
+    if(!blob){$('snap26').textContent='Capture failed · Retry';return}
+    const link=document.createElement('a'),url=URL.createObjectURL(blob);
+    link.href=url;link.download='Harbor-City.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+   },'image/png')
+  }finally{
+   [graphics,qualityScale,camPos,camEye,camYaw,camPitch,look10,prefs26,cameraMode,blur9]=backup;
+   if(shadowState)shadowState.last=-100
+  }
+ }
+ let queued=false;
+ function redraw(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw()})}}
+ $('orbit26').oninput=e=>{state.yaw=camYaw+Number(e.target.value)*PI/180;redraw()};
+ $('tilt26').oninput=e=>{state.pitch=Number(e.target.value)*.01;redraw()};
+ $('radius26').oninput=e=>{state.radius=Number(e.target.value);redraw()};
+ $('focal26').oninput=e=>{state.lens=Number(e.target.value);redraw()};
+ $('sky26').onclick=()=>{state.light=(state.light+1)%looks10.length;redraw()};
+ $('snap26').onclick=()=>draw(true);
+ draw()
 }
-
 // Moving, world-aligned sun visibility field. Each texel casts a parallel ray
 // against building boxes. Clip the raster loop to each projected silhouette.
 // No per-pixel traversal, secondary bounces or DXR requirements.

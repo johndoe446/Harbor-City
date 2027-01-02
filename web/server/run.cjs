@@ -1,4 +1,5 @@
 'use strict';
+const {actions26,service26}=require('./services.cjs');
 const http=require('node:http'),fs=require('node:fs'),crypto=require('node:crypto');
 const {DatabaseSync}=require('node:sqlite');
 const hash=t=>crypto.createHash('sha256').update(t).digest('hex');
@@ -6,13 +7,14 @@ const art=['#29cdb8','#ee7553','#d5a5ff','#efcf71'],skin=['#e5b588','#754630','#
 function start({dbFile,code,port=0,host='127.0.0.1',cap=4,origin,preview=false}){
  if(preview&&host!=='127.0.0.1')throw Error('Preview requires loopback');
  if(!preview&&(!code||code.length<12))throw Error('Set HC_INVITE to at least 12 private characters');
- const db=new DatabaseSync(dbFile);const schema=db.prepare('PRAGMA user_version').get().user_version;if(schema>2)throw Error('Newer database schema');
+ const db=new DatabaseSync(dbFile);const schema=db.prepare('PRAGMA user_version').get().user_version;if(schema>3)throw Error('Newer database schema');
  if(schema===0)db.exec(fs.readFileSync('server/001.sql','utf8'));
  if(schema<2)db.exec(fs.readFileSync('server/002.sql','utf8'));
- const account=q=>({cash:q.cash,packs:q.packs,cargo:q.cargo,jobs:q.jobs,style:q.style,shop:q.shop,heat:q.heat,runs:q.runs});
+ if(schema<3)db.exec(fs.readFileSync('server/003.sql','utf8'));
+ const account=q=>({cut:q.cut,nails:q.nails,cash:q.cash,packs:q.packs,cargo:q.cargo,jobs:q.jobs,style:q.style,shop:q.shop,heat:q.heat,runs:q.runs});
  const add=db.prepare('INSERT INTO profiles(digest,name,look,style) VALUES(?,?,?,?)');
- const profile=db.prepare('SELECT id,name,look,cash,packs,cargo,jobs,style,shop,heat,runs,seq FROM profiles WHERE digest=?');
- const write=db.prepare('UPDATE profiles SET cash=?,packs=?,cargo=?,jobs=?,style=?,shop=?,heat=?,runs=?,seq=? WHERE id=?');
+ const profile=db.prepare('SELECT id,name,look,cash,packs,cargo,jobs,style,shop,heat,runs,cut,nails,seq FROM profiles WHERE digest=?');
+ const write=db.prepare('UPDATE profiles SET cash=?,packs=?,cargo=?,jobs=?,style=?,shop=?,heat=?,runs=?,cut=?,nails=?,seq=? WHERE id=?');
  const engine=require('./headless.cjs')(true);
  const world=engine.run(fs.readFileSync('server/world.js','utf8'));
  const sessions=new Map(),rates=new Map(),startTime=performance.now(),cpu=process.cpuUsage();
@@ -26,7 +28,8 @@ function start({dbFile,code,port=0,host='127.0.0.1',cap=4,origin,preview=false})
   if(seq!==q.seq+1)throw Error('Order');
   const change=new Map([[q,{...q,seq}]]);
   const me=change.get(q);let msg='';
-  if(action==='wash'||action==='laundry'){
+  if(actions26.includes(action))msg=service26(me,action,world.venue(q));
+  else if(action==='wash'||action==='laundry'){
    if(q.shop)msg='Already own a business';
    else if(q.cash<200)msg='Need $200';
    else{me.shop=action==='wash'?1:2;me.cash-=200;msg='Business opened · Pick a contract at Coast Provisions'}
@@ -41,6 +44,12 @@ function start({dbFile,code,port=0,host='127.0.0.1',cap=4,origin,preview=false})
    if(!world.counter(q))msg='Find an open counter';
    else if(q.cash<12||q.packs>=20)msg='Check funds or bag space';
    else{me.cash-=12;me.packs++;msg='Supply pack · −$12'}
+  }else if(action==='detail'){
+   if(!world.canDetail(q))msg='Park the dirty crew car empty within 20 m of Blue Fin and visit the counter';
+   else if(q.shop!==1){
+    if(q.cash<10)msg='Need $10';
+    else me.cash-=10
+   }
   }else if(action==='repair'){
    if(q.packs<1||!world.service(q))msg='Bring a pack to a stopped car needing service';
    else me.packs--;
@@ -50,7 +59,7 @@ function start({dbFile,code,port=0,host='127.0.0.1',cap=4,origin,preview=false})
    else{me.cargo=1;msg='Crate collected · Meet at Daybreak'}
   }else if(action==='deliver'){
    const buddy=[...sessions.values()].find(v=>v!==q&&v.cargo===1&&world.delivery(v)&&performance.now()-v.seen<2000);
-   if(world.delivery(q)&&q.cargo>=2){
+   if(world.delivery(q)&&(q.cargo===2||q.cargo===3)){
     const night=q.cargo===2,pay=night?145:80;
     me.runs++;me.cash+=pay;me.heat=night?q.heat+1:Math.max(0,q.heat-2);me.cargo=0;
     msg=(night?'Fence paid':'Supply order complete')+' · +$'+pay
@@ -64,7 +73,7 @@ function start({dbFile,code,port=0,host='127.0.0.1',cap=4,origin,preview=false})
   const t=performance.now();
   db.exec('BEGIN IMMEDIATE');
   try{
-   for(const v of change.values())write.run(v.cash,v.packs,v.cargo,v.jobs,v.style,v.shop,v.heat,v.runs,v.seq,v.id);
+   for(const v of change.values())write.run(v.cash,v.packs,v.cargo,v.jobs,v.style,v.shop,v.heat,v.runs,v.cut,v.nails,v.seq,v.id);
    db.exec('COMMIT')
   }catch(err){db.exec('ROLLBACK');throw err}
   for(const [v,next] of change)Object.assign(v,next);
@@ -89,7 +98,7 @@ function start({dbFile,code,port=0,host='127.0.0.1',cap=4,origin,preview=false})
   }
   last=now
  },12);
- const allowed=new Set(['door','ride','wave','return','buy','collect','deliver','repair','recover','wash','laundry','salon','outfit','night','linen','coupe','truck','sport']);
+ const allowed=new Set([...actions26,'detail','door','ride','wave','return','buy','collect','deliver','repair','recover','wash','laundry','salon','outfit','night','linen','coupe','truck','sport','rally','touring','executive']);
  const files=new Map(fs.readdirSync('dist').filter(n=>/^[\w.-]+\.(html|css|webp|png|m4a|webmanifest|js)$/.test(n)).map(n=>['/'+n,n]));
  const server=http.createServer(async(req,res)=>{
   const answer=(status,data)=>{

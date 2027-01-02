@@ -1,3 +1,12 @@
+# Web 26 · Market Street
+
+- Updated the WebGL 1 renderer with layered moving clouds, filtered surface detail, masonry, irregular asphalt seams, water normal interference, puddle ripples, a dielectric paint highlight and simplified indoor corner shading. The existing GGX, sky map, local probes and planar pass remain in use.
+- Rebuilt central avenue surfaces with corner cutouts, lane dividers, four crossing directions, stop lines, drain grates and repair patches. Added projecting office fins, equipment housings, architectural trim and nearby physical merchandise. Cases reuse a 12-entry cache. Low detail keeps the original facade shading.
+- Corrected wheel normal transforms during steering and rotation. Added rim and tire details, panel seams and fixed wiper geometry. Reworked ellipsoid normals, removed degenerate pole triangles, raised feet on downtown pavement and indoor floors, added idle shifts, hair motion, face and clothing geometry and wind displacement for palm fronds.
+- Frustum-tested static city shadow casters. Moved contact shadows behind opaque geometry in draw order with depth writes off. Trimmed hidden package faces. Kept the chosen quality on Quick Drive. Moved market texture creation into startup. Added device-local display controls and expanded paused photo controls.
+- Online now has four repurposed storefronts with server-checked services, a towel route, grooming replication, three additional garage variants, distance-based dirt and a functional counter wash. Existing cooperative deliveries and Story remain separate.
+- Added frame capture and replay tools, display and geometry checks, an independent-client barber visit, wash validation and restart coverage.
+
 ## Web 25 · Staged startup, cached surface and sky maps, anisotropic filtering where supported, offline single-file export and startup regression tests.
 
 ## Web 24 · Separate Story and Online menus, persistent driver styling, crew garage tunes, business contracts and heat. See README.md for controls.

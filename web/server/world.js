@@ -1,9 +1,15 @@
 // Loaded in the engine context once. No network input is evaluated.
 (()=>{
+ activateVenues26();
  people=[];cars=[];cops=[];chars.length=0;
  playing=true;paused=false;escort=false;day=18.4;
  const hub=tide17.parcels[108],dest=tide17.parcels[109];
  const van=spawnCar(27,8,PI/2,'#ffab49','sedan');
+ van.grime26=.32;
+ function canDetail(q){
+  const lot=tide17.parcels[140];
+  return at(q,lot)&&!q.car&&!chars.some(c=>c.car)&&Math.abs(van.speed)<.25&&van.grime26>.02&&Math.hypot(van.x-lot.fx,van.z-lot.fz)<20
+ }
  const block=tide17.streets.find(r=>r.venues.some(a=>a.lot===hub));
  for(let i=0;i<4;i++){
   const q=resident17(block,i);if(q)people.push(q)
@@ -20,15 +26,16 @@
  }
  function act(q,action){
   p=q;
-  if(['coupe','truck','sport'].includes(action)){
+  if(['coupe','truck','sport','rally','touring','executive'].includes(action)){
    if(chars.some(c=>c.car)||Math.abs(van.speed)>1||Math.hypot(van.x-27,van.z-8)>2||dist(q,hub)>24)return 'Return the empty car to the pickup bay first';
-   assignModel(van,{coupe:154,truck:155,sport:156}[action]);
+   assignModel(van,{coupe:154,truck:155,sport:156,rally:157,touring:158,executive:159}[action]);
    return modelFor(van).name+' · Crew bay'
   }
   if(action==='return'){
    if(van.owner===q){van.owner=null;van.speed=0}
    reset(q);return 'Returned to Coast Provisions'
   }
+  if(action==='detail'&&canDetail(q)){van.grime26=0;return 'Blue Fin · Crew car washed'}
   if(action==='repair'){
    van.fuel=Math.min(100,van.fuel+40);healDamage22(van,30);
    return 'Crew car serviced'
@@ -46,7 +53,7 @@
     if(van.owner===q)van.owner=null;
     return 'On foot'
    }
-   if(dist(q,van)>6||indoor18(q))return 'Move closer to the amber car';
+   if(dist(q,van)>6||indoor18(q))return 'Move closer to the crew car';
    if(chars.filter(v=>v.car).length>=4)return 'Car is full';
    q.car=van;if(!van.owner)van.owner=q;
    return van.owner===q?'Driver':'Passenger'
@@ -78,6 +85,7 @@
    const d=Math.hypot(q.x-x,q.z-z);
    q.gait=lerp(q.gait,d>.001?1:0,.32);q.step+=d*(run?2.85:4.34)
   }
+  van.grime26=Math.min(1,van.grime26+Math.abs(van.speed)*dt*(weather==='RAIN'||weather==='STORM'?1/520:1/1100));
   for(const q of chars)if(q.car){q.x=van.x;q.z=van.z;q.a=van.a}
   p=chars[0];
   for(const q of people){
@@ -85,12 +93,12 @@
   }
   endBodies();
  }
- const pose=q=>[q.id,+q.x.toFixed(3),+q.z.toFixed(3),+q.a.toFixed(3),+(q.step%TAU).toFixed(2),+q.gait.toFixed(2),q.shirt,q.skin,!!q.car,q.wave>elapsed,q.name,q.style||0];
+ const pose=q=>[q.id,+q.x.toFixed(3),+q.z.toFixed(3),+q.a.toFixed(3),+(q.step%TAU).toFixed(2),+q.gait.toFixed(2),q.shirt,q.skin,!!q.car,q.wave>elapsed,q.name,q.style||0,q.cut||0,q.nails||0];
  function snapshot(q){
-  const car=[van.x,van.z,van.a,van.speed,van.damage,van.fuel,van.owner?.id||0,van.modelId,zones22(van)];
+  const car=[van.x,van.z,van.a,van.speed,van.damage,van.fuel,van.owner?.id||0,van.modelId,zones22(van),Math.round(100*van.grime26)];
   return {tick:Math.round(elapsed*30),day,weather,car,
    players:chars.map(pose),locals:people.filter(v=>dist(v,q)<105).map(pose),
    doors:[...moving18].filter(d=>dist(d,q)<110).map(d=>[d.id,d.open18,+d.slide.toFixed(2)])}
  }
- return {add,drop,tick,act,snapshot,service:q=>dist(q,van)<5&&Math.abs(van.speed)<1&&(van.fuel<99||van.damage>0),pickup:q=>at(q,hub),delivery:q=>at(q,dest),counter:q=>{const lot=indoor18(q);return !!lot?.shop&&open17(lot.shop)&&counter18(lot,q)}}
+ return {canDetail,venue:q=>{const lot=indoor18(q);return lot?.venue26&&counter18(lot,q)&&!q.car?lot.id:null},add,drop,tick,act,snapshot,service:q=>dist(q,van)<5&&Math.abs(van.speed)<1&&(van.fuel<99||van.damage>0),pickup:q=>at(q,hub),delivery:q=>at(q,dest),counter:q=>{const lot=indoor18(q);return !!lot?.shop&&open17(lot.shop)&&counter18(lot,q)}}
 })()

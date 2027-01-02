@@ -31,7 +31,10 @@ let serial9=0;
 const crewRides24=[
  {...fleet[33],id:154,name:'Steinmark Tide RS',hp:480,max:75,accel:12,grip:1.08,drive:'AWD'},
  {...fleet[25],id:155,name:'Falkenroth Breaker',hp:320,max:52,accel:7.2,grip:.88,drive:'AWD'},
- {...fleet[45],id:156,name:'Ravello Tempest',hp:570,max:85,accel:14,grip:1.02,drive:'RWD'}
+ {...fleet[45],id:156,name:'Ravello Tempest',hp:570,max:85,accel:14,grip:1.02,drive:'RWD'},
+ {...fleet[0],id:157,name:'Aurel Shoal Rally',paint:'#94cbb8',hp:265,accel:10.8,grip:1.27,max:56,drive:'AWD',roof:.18},
+ {...fleet[17],id:158,name:'Bayerwerk Ridge Tour',paint:'#a9482c',hp:348,accel:8.5,grip:.99,max:66,drive:'AWD',roof:.78},
+ {...fleet[15],id:159,name:'Bayerwerk Nightline',paint:'#363b62',hp:414,accel:9.9,grip:1.07,max:74,drive:'RWD',nose:.23}
 ];
 const ride24=id=>allRides[id]||crewRides24[id-154];
 const modelFor=q=>ride24(q?.modelId);
@@ -51,6 +54,10 @@ function coachwork(m,paint,wheel,damage=0,performance=0,fine=true,levels=cleanDa
     let u=dir*U,t=u*1.12,N=[s*dir,0,0];
     quad(pt(u,r,a),pt(t,r*.73,a),pt(t,r*.73,d),pt(u,r,d),N,'#20232a');
     tri(pt(t,0,0),pt(t,r*.73,a),pt(t,r*.73,d),N,fine?'#30343b':rimCol);
+    if(fine&&dir===1){
+     quad(pt(t*1.006,r*.26,a),pt(t*1.006,r*.54,a),pt(t*1.006,r*.54,d),pt(t*1.006,r*.26,d),N,'#697177');
+     if(i%2===0)quad(pt(t*1.012,r*.82,a),pt(t*1.012,r*.885,a),pt(t*1.012,r*.885,d),pt(t*1.012,r*.82,d),N,'#303139')
+    }
     if(fine)quad(pt(t,r*.73,a),pt(t*1.035,r*.65,a),pt(t*1.035,r*.65,d),pt(t,r*.73,d),N,rimCol)
    }
   }
@@ -106,6 +113,16 @@ function coachwork(m,paint,wheel,damage=0,performance=0,fine=true,levels=cleanDa
   let E=(t,u,v)=>[s*X*u,v,t*Z],a=E(back,.884,belt+.03),d=E(wind,.871,belt+.024),e=E(A,.733,h-.037),f=E(B,.738,h-.04);
   panel(a,e,f,d,glass,[s,0,0]);panel(a,e,[0,h,A*Z],[0,belt+.051,back*Z],glass,[0,.4,-1]);panel(f,d,[0,belt+.044,wind*Z],[0,h,B*Z],glass,[0,.55,1]);
   panel(e,f,[0,h,B*Z],[0,h,A*Z],performance>=2?trim:paint,[0,1,0]);
+  if(fine){
+   const hip=E((A+B)*.51,1.004,belt*.92);
+   if(!sport&&!pick)rod(hip,E((A+B)*.51,.987,bottom+.1),.008,trim);
+   rod(E(-.54,.994,bottom+.098),E(.54,.994,bottom+.098),.014,steel);
+   if(levels[0]<50){
+    rod(E(wind-.026,.63,belt+.082),E(wind-.097,.088,belt+.044+(h-belt)*.097/(wind-B)),.014,trim);
+    box(s*X*.5,bottom+.034,Z+.069,.23,.033,.034,lampColor10('#ffe6a5'))
+   }
+   if(levels[1]<50)for(let n=0;n<3;n++)box(s*(.39+n*.065),bottom+.02,-Z-.069,.023,.069,.091,trim)
+  }
   if(fine&&levels[0]>=50){
    // Broken windscreen veins lie just proud of its sloped surface.
    const g=(u,t)=>[s*X*u,lerp(belt+.044,h,t)+.003,lerp(wind*Z,B*Z,t)+.009];
@@ -123,6 +140,14 @@ function coachwork(m,paint,wheel,damage=0,performance=0,fine=true,levels=cleanDa
  }
  for(let side of [-1,1])if(levels[side>0?0:1]<70)box(0,bottom+.02,side*(Z+.014),w*.87,.085,.09,trim);
  if(levels[1]<70)box(0,bottom+.11,-Z-.026,.45,.117,.03,'#dfded4');box(0,belt*.738,Z-dent+.03,.113,.074,.023,steel);
+ if(m.id===157&&levels[0]<50){
+  for(const i of [-3,-1,1,3])rod([i*.115,belt*.82,Z],[i*.115,belt*.82,Z+.074],.095,'#f6d999')
+ }
+ if(m.id===158){
+  for(const i of [-1,1])box(i*w*.26,h-.02,-.18,.052,.12,l*.43,steel);
+  box(0,h+.085,-.2,w*.58,.19,l*.41,trim)
+ }
+ if(m.id===159)for(const i of [-1,1])box(i*(X-.012),belt*.8,0,.032,.043,l*.56,steel);
  if(low||performance>=2){for(let s of [-1,1])box(s*.48,belt*.98,-Z*.866,.045,.20,.093,trim);box(0,belt*.98+.18,-Z*.866,w*.93,.047,.215,trim)}
 }
 
@@ -141,15 +166,17 @@ function drawRide(q){
  if(q.kind!=='boat')shadowEllipse(q.x,q.z,m.w*.685,m.l*.587,q.a);
  let iWheel=0,wh=a.wheels[0],spin=q.rot9||0,cv=Math.cos(spin),sv=Math.sin(spin),sw=Math.sin((q.steer||0)*.44),cw=Math.cos((q.steer||0)*.44);
  for(let i=0;i<a.length;i+=9){
-  let x=a[i],y=a[i+1],z=a[i+2],r=q.roll||0;
+  let x=a[i],y=a[i+1],z=a[i+2],r=q.roll||0,nx=a[i+3],ny=a[i+4],nz=a[i+5];
   if(wh&&i>=wh.end)wh=a.wheels[++iWheel];
   let tyre=wh&&i>=wh.start;
   if(tyre){
    let u=y-wh.y,v=z-wh.z;const d=zones22(q);if(d[wh.x<0?2:3]>65){u*=.75;v*=.85;}y=wh.y+u*cv-v*sv;z=wh.z+v*cv+u*sv;
-   if(wh.z>0){u=x-wh.x;v=z-wh.z;x=wh.x+cw*u+sw*v;z=wh.z+cw*v-sw*u}
+   const spun=ny*cv-nz*sv;nz=nz*cv+ny*sv;ny=spun;
+   if(wh.z>0){const steered=nx*cw+nz*sw;nz=nz*cw-nx*sw;nx=steered;u=x-wh.x;v=z-wh.z;x=wh.x+cw*u+sw*v;z=wh.z+cw*v-sw*u}
   }
   if(q.kind==='bike')x-=(y-.31)*r;
-  vertices.push(q.x+x*c+z*s,y+rock+(tyre?0:(q.suspension||0)+x*r+z*(q.pitch||0)),q.z-x*s+z*c,a[i+3]*c+a[i+5]*s,a[i+4],a[i+5]*c-a[i+3]*s,a[i+6],a[i+7],a[i+8])
+  const soil=q.grime26&&a[i+6]<0?q.grime26*clamp(1.16-y,0,.85):0;
+  vertices.push(q.x+x*c+z*s,y+rock+(tyre?0:(q.suspension||0)+x*r+z*(q.pitch||0)),q.z-x*s+z*c,nx*c+nz*s,ny,nz*c-nx*s,lerp(a[i+6],-.41,soil),lerp(a[i+7],.315,soil),lerp(a[i+8],.206,soil))
  }
  if((q.kind==='bike'||q.kind==='boat')&&q.owner){
   let y=q.kind==='bike'?.88:.96,P=(u,v,t)=>[q.x+u*c+t*s,y+v,q.z-u*s+t*c],o=q.owner;

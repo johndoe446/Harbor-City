@@ -1,6 +1,6 @@
 # Private crew | Development server
 
-The static private game and the server edition use the same Web 24 client (crew wire protocol 19). The static host cannot run a long-lived Node process. HARBOR CITY ONLINE appears when the included Node server serves the client. The four-slot server is for trusted local play. No public session, subscription or third-party account is required.
+The static private game and the server edition use the same Web 26 client (crew wire protocol 19). The static host cannot run a long-lived Node process. HARBOR CITY ONLINE appears when the included Node server serves the client. The four-slot server is for trusted local play. No public session, subscription or third-party account is required.
 
 ## Start locally
 
@@ -25,3 +25,7 @@ server/001.sql applies schema v1 on startup. SQLite WAL with FULL synchronizatio
 Run npm start only with HC_INVITE already exported. The managed preview script is limited to the managed environment and loopback and uses a disposable in-memory database. Production-style hosting requires private HTTPS, origin configuration, proxy restrictions and protected storage. Use one process per database. Node's core HTTP server allowlists static extensions and files, rate limits requests per source address, accepts bounded JSON and validates inputs. SIGINT/SIGTERM print aggregate tick, CPU, RSS and response byte data. Tests use throwaway local databases. There is no third-party analytics SDK, public matchmaker, chat recording or external telemetry.
 
 These are development safeguards. A profile token in browser storage grants access, can be lost on storage clearance and can be reused on the same browser. Keep separate profiles on shared machines. Invite rotation alone does not revoke existing profiles. No account recovery, simultaneous-login arbitration, moderation, abuse reporting, self-service deletion, data retention policy, audited security, encryption at rest or public service protection is provided. Use aliases and trusted participants. Public launch requires privacy, licensing, platform, child-safety and security review.
+
+## Web 26 migration
+
+Stop the server and copy the SQLite database and any matching WAL and SHM files together. Startup runs pending 002.sql and 003.sql migrations for older profiles. Version 3 adds cut and nails, both defaulting to zero. Use client and server from the same build. For rollback, stop the server, restore the complete backup in an empty data directory and launch the matching previous version. Do not run an older server against an upgraded database.

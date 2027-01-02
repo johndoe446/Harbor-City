@@ -61,13 +61,13 @@ function initOptics9(width=512,skyBytes=panorama9(width)){
  if(o.ok){o.postPos=gl.getAttribLocation(post,'a');o.postSrc=gl.getUniformLocation(post,'src');o.postSpeed=gl.getUniformLocation(post,'velocity')}
  for(let k of ['environment9','reflection9','mirror9','screen9','flash9','tier9'])o.u[k]=gl.getUniformLocation(pr,k);
  gl.uniform1i(o.u.environment9,2);gl.uniform1i(o.u.reflection9,3);gl.useProgram(skyProgram);
- gl.uniform1i(gl.getUniformLocation(skyProgram,'env'),2);gl.useProgram(pr);gl.activeTexture(gl.TEXTURE0);return o
+ gl.uniform1i(gl.getUniformLocation(skyProgram,'env'),2);gl.uniform1i(gl.getUniformLocation(skyProgram,'clouds26'),1);gl.useProgram(pr);gl.activeTexture(gl.TEXTURE0);return o
 }
 function planar9(vp,visible,W,H,sky,dynamicCount){
  let o=optics9||(optics9=initOptics9()),tier=qualityScale<.56||graphics==='LOW'?0:graphics==='ULTRA'&&qualityScale>=.7?2:1;
  gl.uniform1f(o.u.tier9,tier);gl.uniform1f(o.u.flash9,flash9);gl.uniform2f(o.u.screen9,W,H);
  gl.uniform1f(o.u.mirror9,0);
- if(!tier||interior||indoor18()||qualityScale<.61||!(weather==='RAIN'||weather==='STORM'||p.car?.kind==='boat'||!onLand(p.x,p.z,29)))return;
+ if(!tier||!prefs26.mirror||interior||indoor18()||qualityScale<.61||!(weather==='RAIN'||weather==='STORM'||p.car?.kind==='boat'||!onLand(p.x,p.z,29)))return;
  if(!o.fbo){
   o.tex=texture9(3,384,216,null);o.fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,o.fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,o.tex,0);
   let depth=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,384,216);
@@ -115,8 +115,8 @@ attribute vec3 aPos,aNorm,aCol;
    uniform mat4 vp;uniform vec3 sun;uniform float flash10;varying mediump vec4 shade;varying highp vec3 wall11,position12;
    void main(){
     gl_Position=vp*vec4(aPos,1.);
-    wall11=aCol;position12=aPos;vec3 base=abs(aCol);
-    vec3 lit=illuminate10(aCol,aNorm,sun)+flash10*vec3(.65,.8,1.);
+    wall11=aCol;if(aCol.r>1.9&&aCol.b<1.01)wall11.r=fract(aCol.r);position12=aPos;vec3 base=abs(wall11);
+    vec3 lit=illuminate10(wall11,aNorm,sun)+flash10*vec3(.65,.8,1.);
     shade=vec4(lit*1.045+.009,.28+.72*step(.06,length(base)));
    }`));
   gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,`precision highp float;
@@ -127,6 +127,7 @@ ${quay21}
    uniform float weather12;
    varying mediump vec4 shade;varying highp vec3 wall11,position12;uniform vec3 sky;uniform float lamps10;
    void main(){
+    if(wall11.b>49.){gl_FragColor=vec4(.018,.024,.042,.46*(1.-smoothstep(.1,1.,wall11.r)));return;}
     if(wall11.b>39.){gl_FragColor=vec4(marketFinish(wall11,position12,lamps10),1.);return;}
     // The road and sea span several blocks in a single triangle.
     float depth=1./gl_FragCoord.w;
@@ -253,6 +254,13 @@ function localLights10(vp,view,rig,visible){
   patch(x,.187,z,X,Z,6,6,amber,strength*.42,1.1);
   if(rig.cloud>.2)patch(x,.19,z,X,Z,1.3,8,amber,strength*.29,3)
  }
+ if(online19)for(const v of venues26){
+  const q=tide17.parcels[v.id],pos=coords18(q,0,-1.66);
+  if(!visible(pos,10,64))continue;
+  const tint=color(v.tint);
+  patch(pos.x,2.98,pos.z,q.axis?Z:X,up,4.6,1.23,tint,strength*.42,4);
+  patch(pos.x,.187,pos.z,q.axis?Z:X,q.axis?X:Z,5,3,tint,strength*.34,2)
+ }
  for(let q of shopLights10)if(visible(q,10,80)){
   patch(q.x,2.95,q.z,X,[0,1,0],q.r*1.6,1.36,q.tint,strength*.58,5);
   patch(q.x,.185,q.z-1.4,X,Z,q.r,4,q.tint,strength*.33,1.5)
@@ -307,7 +315,11 @@ vec3 ceiling18(vec3 shaded,vec3 paint,vec3 at){
  float lux=1./(1.+.092*(dot(offset,offset)+dy*dy));
  vec3 bulb=mix(vec3(1.,.798,.57),vec3(.93,.951,1.),lamps18.z);
  vec3 finish=min(abs(paint),vec3(1.));
- return mix(shaded,finish*bulb*(.56+.75*lux),.82);
+ float gap=min(bounds18.z-delta.x,bounds18.w-delta.y);
+ float corner=1.-.22*exp(-max(0.,gap)*2.5)-.14*exp(-abs(at.y-.154)*5.);
+ float spot=exp(-.34*dot(offset,offset));
+ vec3 interiorLight=finish*bulb*(.56+.75*lux+.32*spot)*corner;
+ return mix(shaded,interiorLight,.79);
 }
 
 vec3 architecture(vec3 wall,vec3 coord,float dusk,float depth,vec3 horizon){
@@ -358,7 +370,21 @@ vec3 architecture(vec3 wall,vec3 coord,float dusk,float depth,vec3 horizon){
   glass*=1.-max(head,shoulders)*.43*step(.66,wake)*dusk*(1.-blind);
  }
  glass*=1.-.46*jamb-.21*smoothstep(.035+aa, .105+aa, uv.y-.5)*step(edge.y,.045);
+ // Staggered masonry with a recessed reveal and a separate sill highlight.
  vec3 coat=wall*(.94+.06*uv.y);
+ float near26=1.-smoothstep(18.,68.,depth);
+ if(style!=1.&&style<4.&&near26>.0){
+  vec2 blocks=coord.xy*vec2(6.,13.);
+  blocks.x+=mod(floor(blocks.y),2.)*.5;
+  vec2 mortar=min(fract(blocks),1.-fract(blocks));
+  float joint=1.-smoothstep(.015,.06+aa*3.,min(mortar.x,mortar.y*.6));
+  float tint=fract(52.982*fract(dot(floor(blocks),vec2(.06711,.00584))));
+  coat*=1.+near26*((tint-.5)*.114-.116*joint);
+ }
+ float lintel=1.-smoothstep(.0,.093+aa,edge.y);
+ glass*=1.-.34*near26*lintel*step(.5,uv.y);
+ glass+=near26*.094*step(uv.y,.5)*lintel;
+ coat*=1.-.23*near26*(1.-smoothstep(.0,.073+aa,abs(border+.048)))*step(uv.y,.5);
  coat*=1.-.19*(1.-smoothstep(.012,.024+aa,uv.y));
  return mix(coat*(1.-trim*.55),glass,pane);
 }`;

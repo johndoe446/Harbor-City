@@ -14,14 +14,14 @@ function switchCamera(){if(scene||!playing)return;
  cameraMode=cameraMode==='THIRD'?'FIRST':'THIRD';camPitch=cameraMode==='FIRST'?0:.14;camPos=cameraMode==='FIRST'?[p.x,1.6,p.z]:[p.x-Math.sin(camYaw)*6,3.2,p.z-Math.cos(camYaw)*6];updateVisualHUD();save(true);notify(cameraMode==='FIRST'?'First-person view':'Third-person view')}
 function cycleEquipment(){if(!playing||scene||p.car)return;let i=equipment.findIndex(w=>w.id===loadout[active]);loadout[active]=equipment[(i+1)%equipment.length].id;updateVisualHUD();save(true);notify(currentEquipment().name)}
 function firstPerson(){return cameraMode==='FIRST'&&!scene&&playing}
-function frameGate(now,then){return now-then>=FRAME_INTERVAL-.35}
+function frameGate(now,then){return now-then>=1000/prefs26.fps-.35}
 function renderBudget(){return graphics==='LOW'?{pixels:420000,cap:.9,draw:160,people:60,shadows:false}:graphics==='ULTRA'?{pixels:2380000,cap:2,draw:330,people:88,shadows:true}:graphics==='HIGH'?{pixels:1500000,cap:1.55,draw:270,people:76,shadows:true}:{pixels:1160000,cap:1.38,draw:245,people:66,shadows:true}}
 function updateVisualHUD(){
  $('viewBtn').textContent=cameraMode==='FIRST'?'1ST':'3RD';$('viewBtn').setAttribute?.('aria-label','Switch camera, currently '+(cameraMode==='FIRST'?'first person':'third person'));
  if(overhead16()){$('viewBtn').setAttribute?.('aria-label','Return to 3D camera');$('viewBtn').textContent='TOP';$('viewBtn').setAttribute?.('aria-label','Return to 3D camera')}
  $('gearBtn').textContent=p.car?'GEAR':currentEquipment().short;$('gearBtn').disabled=!!p.car;
  $('aimReticle').style.display=playing&&!scene&&!paused&&!p.car&&currentEquipment().id!=='none'?'block':'none';
- $('fpsLabel').textContent=(fpsMeasured?fpsMeasured+' FPS':'60 FPS MAX');
+ $('fpsLabel').textContent=(fpsMeasured?fpsMeasured+' FPS':prefs26.fps+' FPS MAX');
 }
 function visualSave(){return {cameraMode,loadout:[...loadout]}}
 function visualLoad(v){cameraMode=v?.cameraMode==='FIRST'?'FIRST':'THIRD';loadout=[0,1].map(i=>equipment.some(w=>w.id===v?.loadout?.[i])?v.loadout[i]:'sidearm')}
@@ -115,7 +115,8 @@ function sceneShadows(W,H,sun,enabled){
   s.cx=cx;s.cz=cz;s.last=elapsed;let sn=norm(sun),eye=[cx+sn[0]*135,34+sn[1]*135,cz+sn[2]*135];s.vp=mMult(ortho(-80,80,-80,80,.1,300),lookAt(eye,[cx,34,cz]));
   gl.bindFramebuffer(gl.FRAMEBUFFER,s.fbo);gl.viewport(0,0,s.size,s.size);gl.clearColor(1,1,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.BLEND);gl.useProgram(s.prog);gl.uniformMatrix4fv(s.light,false,s.vp);
   gl.enableVertexAttribArray(s.pos);
-  for(let group of [tiles,loadedSectors])for(let q of group.values())if(q.large||Math.hypot(q.x-cx,q.z-cz)<225){gl.bindBuffer(gl.ARRAY_BUFFER,q.buffer);gl.vertexAttribPointer(s.pos,3,gl.FLOAT,false,36,0);gl.drawArrays(gl.TRIANGLES,0,q.count)}
+  const inLight=frustum15(s.vp);
+  for(let group of [tiles,loadedSectors])for(let q of group.values())if((q.large||Math.hypot(q.x-cx,q.z-cz)<225)&&(group!==tiles||inLight(q))){gl.bindBuffer(gl.ARRAY_BUFFER,q.buffer);gl.vertexAttribPointer(s.pos,3,gl.FLOAT,false,36,0);gl.drawArrays(gl.TRIANGLES,0,q.count)}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.enable(gl.BLEND);gl.useProgram(pr);
  }
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,s.texture);gl.uniform1i(loc.shadowMap,0);gl.uniformMatrix4fv(loc.lightVP,false,s.vp);gl.uniform1f(loc.shadowStrength,.64);

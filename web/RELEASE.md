@@ -1,3 +1,47 @@
+# Harbor City Web 26 development build
+
+Status — private development only. The original Web 25 remains on development/web25. This build uses WebGL 1 and JavaScript, with a separate Node 24 and SQLite server. UE5 was unchanged. No hosting or public launch.
+
+## Verified work
+
+The production bundle built successfully. Node syntax checks passed for the game, service worker and embedded Story script. The standalone boot check used a mock browser environment with full geometry generation. Source simulation and local server tests passed for damage, simulation, doors, neighborhood, media, region, circuit, coastrun, graphics26, barber26, venues26, material25, boot25, modes24, online24 and network. Tests ran across checkpoints. The final contact-shadow ordering change was followed by graphics26, simulation, modes24, doors, standalone boot and six scene replays.
+
+The door sweep checked 8,908 entrances and sampled 45 room meshes. It does not establish interior artistic quality or full pathfinding coverage. Display geometry checks ran on 673 shop lots. Independent HTTP clients verified hair appearance, position-based charging, restart persistence, shared driving, delivery and reconnect. Local short polling tests ran through 32 clients with a temporary raised test cap. At 2 clients 60 polls had a 2.90 ms p95, at 32 clients 960 polls had a 93.09 ms p95. Other local tests ran concurrently. These are loopback observations only. Keep the four-slot private default. No public capacity is certified.
+
+## Rendering evidence
+
+The scene recorder captures source game draw commands and actual game meshes, and builds the procedural atlas with @napi-rs/canvas 0.1.100. Python uses Mesa surfaceless EGL/GLES and Pillow for output. All six final scenes compiled, linked and replayed without reported GL errors. These are single 960 × 540 world renders, excluding HTML overlays and browser compositing. Color, antialiasing, canvas fonts and precision may vary by device. The installed Chromium launcher lacked its binary. These captures do not establish real-browser behavior.
+
+| View | Before calls | Web 26 calls | Before triangles | Web 26 triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Day, Market Street, High | 184 | 132 | 80,186 | 70,706 |
+| Coast Provisions at dusk, High | 76 | 81 | 28,709 | 38,588 |
+| Storm, Ultra | — | 203 | — | 111,028 |
+| Barber interior | — | 2 | — | 5,262 |
+| Stationary car, first person | — | 145 | — | 78,566 |
+| Midday, Low | — | 48 | — | 21,748 |
+
+Before means the pre-rendering Web 26 checkpoint with the original Web 25 renderer. Same camera, time, quality and scene in each pair. Counts include shadow and reflection passes. The new culling reduced daylight submissions. Storefront geometry increased load in the second view. The alpha contact pass adds one draw where used. No browser FPS, sustained memory, startup, GPU or 1% low claims. Tracing writes buffers to disk and CPU timings include instrumentation.
+
+Static web files totaled 619,773 bytes in Web 25 and 638,177 in Web 26. Static ZIP 422,658 bytes. Offline HTML 709,081 bytes. No external game downloads are needed for Story. The game still generates procedural textures locally.
+
+To reproduce from web/ with optional QA dependencies installed, use a new empty directory for each run. Only replay self-generated traces.
+
+    node tests/frame26.cjs /tmp/hc-day "camYaw=1.45;day=14;p.x=23;p.z=6;"
+    python3 tools/replay26.py /tmp/hc-day
+    node tests/frame26.cjs /tmp/hc-shop
+    python3 tools/replay26.py /tmp/hc-shop
+
+## Open release gates
+
+- [ ] P1 validation on real Safari, iOS, Android, Chrome, Windows and Apple Silicon. Check startup, saves, touch, gamepads, camera, PNG downloads, graphics fallback and recovery.
+- [ ] P1 interactive multiplayer browser testing, production security and privacy review, independent moderation and long-duration server testing.
+- [ ] P2 profile frame times and heap on target devices. Investigate shader compilation, first entry and streamed geometry stalls. The loading stages still include synchronous work.
+- [ ] P2 improve vehicle silhouettes, intersections, distant line aliasing, shadow precision, exterior scenery and interior variety. Shop products project in front of existing window imagery and use simplified shapes. Doors keep their old clearance. Some furnishings and surface accents are visual only.
+- [ ] P2 refine body proportions, facial features, shoes and limb placement beyond the current procedural meshes. Terrain grounding is approximate. No motion matching or full facial rig.
+- [ ] P2 validate weather continuity and moving reflections over long drives. Water uses animated normals, not a displacement or depth simulation. Wipers are fixed geometry. Cloud layers are projected. Street shadow maps still use cached static geometry.
+- [ ] P3 expand photo controls and accessibility. No depth-of-field, unrestricted free camera or controller-specific lens control.
+- [ ] Platform and commercial rights review. No WebGPU, hardware ray tracing, native UE rendering update, upscaler integration, photorealistic model set, or release certification.
 # Web 23 development verification
 
 This development branch preserves Web 22. Browser/device validation and FPS benchmarking are outstanding; see repository verification report for actual test outcomes.

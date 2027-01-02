@@ -48,19 +48,31 @@ let staging15=new Float32Array(262144);
 function queueCar15(q,police=false){
  if(police||q.owner||q.ai||q.kind==='boat'||q.kind==='bike'){carModel(q,police);return}
  let d=dist(p,q),level=d<17?0:d<(qualityScale<.56?22:37)?1:2;
- let old=staticCars15.get(q),key=[q.x,q.z,q.a,q.col,q.modelId,q.wheel,q.damage,level,vehicleLevel,scene?.id||0].join('/');
+ let old=staticCars15.get(q),key=[q.x,q.z,q.a,q.col,q.modelId,q.wheel,q.damage,q.grime26||0,level,vehicleLevel,scene?.id||0].join('/');
  if(!old||old.key!==key){
   const original=vertices;vertices=[];carModel(q);old={key,buffer:new Float32Array(vertices)};vertices=original;
   staticCars15.set(q,old)
  }
  packets15.push(old.buffer)
 }
+let solidCount26=0;
 function packFrame15(){
  const length=packets15.reduce((s,m)=>s+m.length,vertices.length);
  if(staging15.length<length)staging15=new Float32Array(2**Math.ceil(Math.log2(length)));
  staging15.set(vertices);let i=vertices.length;
  for(let arr of packets15){staging15.set(arr,i);i+=arr.length}
  packets15.length=0;
+ // Partition in-place after merging parked vehicles, animated actors and rooms.
+ // A triangle uses material 50 on all three vertices for a contact shadow.
+ let end=i;
+ for(let j=0;j<end;){
+  if(staging15[j+8]!==50){j+=27;continue}
+  end-=27;
+  for(let n=0;n<27;n++){
+   const tmp=staging15[j+n];staging15[j+n]=staging15[end+n];staging15[end+n]=tmp
+  }
+ }
+ solidCount26=end/9;
  return staging15.subarray(0,i)
 }
 // Distant vehicles retain wheel arches, sloping glass and the model's proportions.
@@ -121,7 +133,9 @@ function palm(x,z,h){
     let t=j*.25,v=t+.25;
     for(let e of [-1,1]){
      let start=curve(t,0),end=curve(v,0),edge=curve(t+.12,e*(.207+.24*Math.sin(t*PI)));
-     tri(start,edge,end,[e*B*.46,.84,-e*A*.46],e>0?tone:'#386e48')
+     const paint=color(e>0?tone:'#386e48'),normal=[e*B*.46,.84,-e*A*.46];
+     const emit=(v,w)=>vert(v,normal,[paint[0]+2+Math.round(w*8),paint[1],paint[2]]);
+     emit(start,t);emit(edge,t+.12);emit(end,v)
     }
    }
   }

@@ -17,6 +17,6 @@ assert '</script' not in js.lower()
 html=re.sub(r'<link [^>]*>','',html).replace('</head>','<style>'+css+'</style></head>')
 html=html[:html.index('<script src=')]+'<script>'+js+'</script></body></html>'
 assert not re.search(r'\b(?:href|src)=["\x27](?:\./)?(?:bay|icon-|tide\.js|style\.css)',html)
-target=Path(sys.argv[1]) if len(sys.argv)>1 else root.parent/'Harbor-City-Story25.html'
+target=Path(sys.argv[1]) if len(sys.argv)>1 else root.parent/'Harbor-City-Story26.html'
 target.write_text(html)
 print(target,target.stat().st_size)
