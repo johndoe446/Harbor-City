@@ -1,17 +1,18 @@
 'use strict';
 // Tileable value noise, encoded XY normals, roughness and local cavity occlusion.
-function maps9(){
+function maps9(N=128){
  let seed=42,rnd=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
- let N=128,field=new Float32Array(N*N),data=new Uint8Array(N*N*4);
- for(let s=4;s<=128;s*=2){
+ const octaves=Math.log2(N/2);
+ let field=new Float32Array(N*N),data=new Uint8Array(N*N*4);
+ for(let s=4;s<=N;s*=2){
   let grid=Float32Array.from({length:s*s},rnd);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){
    let u=x*s/N,v=y*s/N,i=u|0,j=v|0;u-=i;v-=j;u=u*u*(3-2*u);v=v*v*(3-2*v);
    let a=(i,j)=>grid[(i%s)+(j%s)*s];
-   field[x+y*N]+=((a(i,j)*(1-u)+a(i+1,j)*u)*(1-v)+(a(i,j+1)*(1-u)+a(i+1,j+1)*u)*v)/6
+   field[x+y*N]+=((a(i,j)*(1-u)+a(i+1,j)*u)*(1-v)+(a(i,j+1)*(1-u)+a(i+1,j+1)*u)*v)/octaves
   }
  }
- const sample=(x,y)=>field[(x&127)+(y&127)*128],byte=x=>Math.min(255,Math.max(0,Math.round(x)));
+ const sample=(x,y)=>field[(x&(N-1))+(y&(N-1))*N],byte=x=>Math.min(255,Math.max(0,Math.round(x)));
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
   let i=(x+y*N)*4,v=sample(x,y),ao=0;
   for(let d of [1,3,7])ao+=Math.max(0,(sample(x-d,y)+sample(x+d,y)+sample(x,y-d)+sample(x,y+d))*.25-v);
@@ -21,20 +22,21 @@ function maps9(){
 }
 // RGBM equirectangular radiance map, 16x range. Sunlight follows game time in the sky shader.
 let optics9=null,blur9=true,flash9=0,fx9=[],thunder9=0;
-function panorama9(){
- const data=new Uint8Array(512*256*4);
- const lower=new Uint32Array(data.buffer,0,512*128);lower.fill(new Uint32Array(Uint8Array.of(95,127,183,3).buffer)[0]);
- const cos=new Float64Array(512),sin=new Float64Array(512);
- for(let x=0;x<512;x++){cos[x]=Math.cos(x/512*Math.PI*2);sin[x]=Math.sin(x/512*Math.PI*2)}
- for(let y=128;y<256;y++){
-  const b=(y/256-.5)*Math.PI,h=Math.sin(b),scale=Math.cos(b),edge=Math.exp(-Math.abs(h)*5);
-  for(let x=0;x<512;x++){
+function panorama9(width=512){
+ const height=width/2;
+ const data=new Uint8Array(width*height*4);
+ const lower=new Uint32Array(data.buffer,0,width*(height/2));lower.fill(new Uint32Array(Uint8Array.of(95,127,183,3).buffer)[0]);
+ const cos=new Float64Array(width),sin=new Float64Array(width);
+ for(let x=0;x<width;x++){cos[x]=Math.cos(x/width*Math.PI*2);sin[x]=Math.sin(x/width*Math.PI*2)}
+ for(let y=(height/2);y<height;y++){
+  const b=(y/height-.5)*Math.PI,h=Math.sin(b),scale=Math.cos(b),edge=Math.exp(-Math.abs(h)*5);
+  for(let x=0;x<width;x++){
 
   let u=cos[x]*scale,v=sin[x]*scale;
   let s=Math.max(0,-u*.78+h*.54-v*.316),sun=12*s**1350+1.6*s**20;
   let cloud=Math.max(0,Math.sin(13*u+Math.sin(21*v))*Math.cos(11*v+4*h)+Math.sin(23*h+8*u)*.44-.15)*.51;
   let r=.12+.53*edge+sun+cloud,g=.32+.42*edge+sun*.81+cloud,blue=.69+.18*edge+sun*.49+cloud;
-  let M=Math.ceil(Math.max(r,g,blue)*255/16),i=(x+y*512)*4;
+  let M=Math.ceil(Math.max(r,g,blue)*255/16),i=(x+y*width)*4;
   const k=255*255/(16*M);
   data[i]=Math.round(r*k);data[i+1]=Math.round(g*k);data[i+2]=Math.round(blue*k);data[i+3]=M
   }
@@ -48,8 +50,8 @@ function texture9(unit,w,h,bytes){
  for(let p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
  return t
 }
-function initOptics9(){
- const hdr=texture9(2,512,256,panorama9()),blank=texture9(3,1,1,new Uint8Array([0,0,0,255]));
+function initOptics9(width=512,skyBytes=panorama9(width)){
+ const hdr=texture9(2,width,width/2,skyBytes),blank=texture9(3,1,1,new Uint8Array([0,0,0,255]));
  let post=gl.createProgram();gl.attachShader(post,shader(gl.VERTEX_SHADER,skyV));
  gl.attachShader(post,shader(gl.FRAGMENT_SHADER,`precision mediump float;uniform sampler2D src; uniform float velocity; varying vec2 uv;
  void main(){vec2 v=uv-.5;vec3 c=texture2D(src,uv).rgb;if(velocity>.00001){

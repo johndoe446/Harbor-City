@@ -1,4 +1,8 @@
-# Harbor City | Web 24
+# Harbor City | Web 25
+
+The production build loads in stages and prepares surface textures and reflections before the menu. Touch and lower-memory devices use a 256-square detail map and 512 × 256 sky. Other devices use 512-square detail and a 1024 × 512 sky. HTTPS builds reuse generated maps when cache storage is available. Local files regenerate them. No artificial minimum loading delay.
+
+Run npm run build and then python3 tools/standalone.py to export the offline Story Mode HTML. The full server edition uses dist/index.html.
 
 Open dist/index.html in a WebGL browser for offline single-player. The standalone build opens the campaign options directly. Existing campaign and quick-save keys are unchanged.
 

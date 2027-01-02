@@ -1,3 +1,5 @@
+## Web 25 · Staged startup, cached surface and sky maps, anisotropic filtering where supported, offline single-file export and startup regression tests.
+
 ## Web 24 · Separate Story and Online menus, persistent driver styling, crew garage tunes, business contracts and heat. See README.md for controls.
 
 # Web 23 — Drivetrain hotfix
