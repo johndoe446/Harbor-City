@@ -99,8 +99,19 @@ function emit9(q,kind,n){
 }
 function stepFX9(dt){
  flash9=Math.max(0,flash9-dt*3.6);if(weather==='STORM'&&elapsed>thunder9){thunder9=elapsed+5+Math.random()*9;flash9=input19.flash?.48:0;oneShot14({x:p.x+9,z:p.z-4},'thunder')}
- for(let f of fx9){f.age+=dt;f.x+=f.dx*dt;f.z+=f.dz*dt;f.y+=f.dy*dt;f.dy-=dt*(f.kind==='smoke'?2:10)}
- fx9=fx9.filter(f=>f.age<.67&&f.y>0)
+ let active=0;
+ for(const f of fx9){
+  f.age+=dt;if(f.age>=.67)continue;
+  f.dy-=dt*(f.kind==='smoke'?2:10);
+  const hit=sweep27(f,dt,.024,f.kind==='spark'?.45:.12);
+  if(hit){
+   if(f.kind==='spray'||f.kind==='dust')continue;
+   if(f.kind==='spark'&&(f.bounces=(f.bounces||0)+1)>3)continue
+  }
+  fx9[active++]=f
+ }
+ fx9.length=active
+
 }
 function drawFX9(){for(let f of fx9){let r=f.kind==='smoke'?.036+f.age*.11:.033;box(f.x,f.y,f.z,r,r*1.5,r,f.kind==='spark'?'#ffb240':f.kind==='spray'?'#def6f6':f.kind==='dust'?'#ad916c':'#788287')}}
 
@@ -411,4 +422,49 @@ function elevation11(x,z,w,d,h,col,type,entry){
   for(let [v,i,j] of [[a,0,0],[b,cols,0],[c,cols,floors],[a,0,0],[c,cols,floors],[e,0,floors]])vert(v,n,[i,j,tag]);
   quad(pt(-.5,.04),pt(.5,.04),b,a,n,cc)
  }
+}
+
+// Use the existing city broad phase. Sweep against expanded boxes so a
+// fast particle cannot skip a thin pole or the edge of a wall.
+function rainSurface27(x,z){
+ let top=sole26({x,z});
+ const bucket=obstacleGrid.get(Math.floor(x/OBST_GRID)*2048+Math.floor(z/OBST_GRID));
+ if(bucket)for(const b of bucket)if(b.h>top&&Math.abs(b.x-x)<=b.w/2&&Math.abs(b.z-z)<=b.d/2)top=b.h;
+ return top
+}
+const axes27=['x','y','z'];
+function sweep27(f,dt,r,bounce,glass=false){
+ const vx=glass?'vx':'dx',vy=glass?'vy':'dy',vz=glass?'vz':'dz';
+ const dx=f[vx]*dt,dy=f[vy]*dt,dz=f[vz]*dt;
+ let time=1,axis=-1,dir=0;
+ const ground=sole26(f)+r;
+ if(dy<=0&&f.y+dy<=ground){
+  time=Math.max(0,(ground-f.y)/Math.min(-1e-8,dy));axis=1;dir=1
+ }
+ const x0=Math.floor((f.x+Math.min(dx,0))/OBST_GRID),x1=Math.floor((f.x+Math.max(dx,0))/OBST_GRID);
+ const z0=Math.floor((f.z+Math.min(dz,0))/OBST_GRID),z1=Math.floor((f.z+Math.max(dz,0))/OBST_GRID);
+ for(let ix=x0;ix<=x1;ix++)for(let iz=z0;iz<=z1;iz++){
+  const bucket=obstacleGrid.get(ix*2048+iz);if(!bucket)continue;
+  for(const b of bucket){
+   const w=b.w*.5+r,d=b.d*.5+r,h=b.h??2;
+   if(Math.abs(f.x-b.x)>w+Math.abs(dx)||Math.abs(f.z-b.z)>d+Math.abs(dz)||f.y>h+r+Math.abs(dy))continue;
+   let entry=-Infinity,exit=time,face=-1,sign=0;
+   for(let i=0;i<3;i++){
+    const o=f[axes27[i]],v=i===0?dx:i===1?dy:dz;
+    const a=i===0?b.x-w:i===1?-r:b.z-d,c=i===0?b.x+w:i===1?h+r:b.z+d;
+    if(Math.abs(v)<1e-9){if(o<a||o>c){exit=-1;break}continue}
+    const start=((v>0?a:c)-o)/v,end=((v>0?c:a)-o)/v;
+    if(start>entry){entry=start;face=i;sign=v>0?-1:1}
+    exit=Math.min(exit,end);
+    if(entry>exit)break
+   }
+   if(entry>=0&&entry<=exit){time=entry;axis=face;dir=sign}
+  }
+ }
+ f.x+=dx*time;f.y+=dy*time;f.z+=dz*time;
+ if(axis<0)return 0;
+ f[axes27[axis]]+=dir*.001;
+ if(axis===1&&dir>0)f.y=Math.max(ground,f.y);
+ f[vx]*=axis===0?-bounce:.76;f[vy]*=axis===1?-bounce:.76;f[vz]*=axis===2?-bounce:.76;
+ return axis===1&&dir>0?2:1
 }

@@ -62,10 +62,10 @@ function receive19(s,first=false){
  day=s.day;weather=s.weather;
  if(s.cash!=null){if(s.jobs>n.jobs&&!s.message)notify('Double Drop · +$175');wallet=s.cash;n.cargo=s.cargo;n.packs=s.packs;n.jobs=s.jobs;n.shop=s.shop;n.heat=s.heat;n.runs=s.runs;n.style=s.style;n.cut=s.cut||0;n.nails=s.nails||0}
  if(s.message)notify(s.message);
- const [x,z,a,speed,damage,fuel,driver,modelId,crush22,dirt26=0]=s.car;
+ const [x,z,a,speed,damage,fuel,driver,modelId,crush22,dirt26=0,rpm13=850,gear13=1,turn27=0]=s.car;
  const van=n.van;n.driver=driver;if(van.modelId!==modelId)assignModel(van,modelId);van.col=modelId>=157?modelFor(van).paint:'#ffab49';
  restoreDamage22(van,{damage,crush22});
- Object.assign(van,{speed,fuel,grime26:dirt26*.01,net:{x,z,a},owner:driver?{}:null});
+ Object.assign(van,{speed,fuel,rpm13,gear13,steer:turn27*.01,grime26:dirt26*.01,net:{x,z,a},owner:driver?{}:null});
  if(first||dist(van,van.net)>8)Object.assign(van,van.net);
  people=[];const present=new Set();
  for(const [group,rows] of [[true,s.players],[false,s.locals]])for(const [id,x,z,a,step,gait,shirt,skin,riding,wave,name,style,cut,nails] of rows){

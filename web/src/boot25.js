@@ -10,7 +10,7 @@ async function bytes25(key,size,generate){
  let cache;
  try{
   if(location.protocol==='https:'&&typeof caches!=='undefined'){
-   cache=await caches.open('harbor-city-v26');
+   cache=await caches.open('harbor-city-v27-2');
    const hit=await cache.match(key);
    if(hit){const bytes=await hit.arrayBuffer();if(bytes.byteLength===size)return new Uint8Array(bytes)}
   }

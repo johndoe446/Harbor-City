@@ -111,8 +111,31 @@ function coachwork(m,paint,wheel,damage=0,performance=0,fine=true,levels=cleanDa
   }
   for(let v of [-ax,ax])rim(s*X*.965,r+.075,v,s,r);
   let E=(t,u,v)=>[s*X*u,v,t*Z],a=E(back,.884,belt+.03),d=E(wind,.871,belt+.024),e=E(A,.733,h-.037),f=E(B,.738,h-.04);
-  panel(a,e,f,d,glass,[s,0,0]);panel(a,e,[0,h,A*Z],[0,belt+.051,back*Z],glass,[0,.4,-1]);panel(f,d,[0,belt+.044,wind*Z],[0,h,B*Z],glass,[0,.55,1]);
-  panel(e,f,[0,h,B*Z],[0,h,A*Z],performance>=2?trim:paint,[0,1,0]);
+  const panes=panes27(m,s);
+  window27(panes[2],levels[s<0?2:3],fine,[s,0,0],panel,glass);
+  window27(panes[1],levels[1],fine,[0,.4,-1],panel,glass);
+  window27(panes[0],levels[0],fine,[0,.55,1],panel,glass);
+  if(fine){
+   // Crown the roof with tangent-matched bands along the windscreen edge.
+   const roof=(u,v)=>[s*X*(.733+.005*v)*u,h-(.037+.003*v)*u+.048*(1-u*u)*Math.sin(v*PI),lerp(A,B,v)*Z];
+   for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+    const u=i/4,v=j/4;
+    panel(roof(u,v),roof(u+.25,v),roof(u+.25,v+.25),roof(u,v+.25),performance>=2?trim:paint,[0,1,0])
+   }
+   for(const axle of [-ax,ax]){
+    const arc=(theta,offset,lip)=>[s*(X+offset),r+.075+Math.sin(theta)*(r+lip),axle+Math.cos(theta)*(r+lip)];
+    for(let i=0;i<14;i++){
+     const u=(i/14*1.128-.064)*PI,v=((i+1)/14*1.128-.064)*PI;
+     panel(arc(u,.041,.03),arc(v,.041,.03),arc(v,.032,.077),arc(u,.032,.077),tall?trim:paint,[s,0,0]);
+     panel(arc(u,.032,.077),arc(v,.032,.077),arc(v,-.023,.095),arc(u,-.023,.095),paint,[s,.65,0])
+    }
+   }
+   if(levels[1]<50){
+    const stripe=lampColor10('#e23b2f');
+    if(sport||m.id%3===0)box(s*X*.21,belt*.76,-Z-.031,X*.42,.026,.016,stripe);
+    box(s*X*.34,bottom+.15,-Z-.033,.043,.036,.018,lampColor10('#f3d89e'))
+   }
+  }else panel(e,f,[0,h,B*Z],[0,h,A*Z],performance>=2?trim:paint,[0,1,0]);
   if(fine){
    const hip=E((A+B)*.51,1.004,belt*.92);
    if(!sport&&!pick)rod(hip,E((A+B)*.51,.987,bottom+.1),.008,trim);
@@ -122,14 +145,6 @@ function coachwork(m,paint,wheel,damage=0,performance=0,fine=true,levels=cleanDa
     box(s*X*.5,bottom+.034,Z+.069,.23,.033,.034,lampColor10('#ffe6a5'))
    }
    if(levels[1]<50)for(let n=0;n<3;n++)box(s*(.39+n*.065),bottom+.02,-Z-.069,.023,.069,.091,trim)
-  }
-  if(fine&&levels[0]>=50){
-   // Broken windscreen veins lie just proud of its sloped surface.
-   const g=(u,t)=>[s*X*u,lerp(belt+.044,h,t)+.003,lerp(wind*Z,B*Z,t)+.009];
-   const center=g(.26,.32);
-   for(let [u,t] of [[.04,.09],[.53,.14],[.67,.5],[.32,.81],[.02,.59]]){
-    const end=g(u,t),mid=g((u+.26)*.5+.038,(t+.32)*.5);rod(center,mid,.005,'#abb6bb');rod(mid,end,.004,'#9aa8ae')
-   }
   }
   rod(a,e,.041,paint);rod(f,d,.039,paint);rod(e,f,.036,paint);rod(a,d,.013,steel);
   if(!sport)rod(E((A+B)*.52,.89,belt),E((A+B)*.52,.747,h-.036),.041,trim);

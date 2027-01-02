@@ -125,7 +125,7 @@ function cityBlock17(i,j,x,z){
  }
  for(const s of [-1,1]){
   palm(x+s*26,z+25,5+(i%4));lamp(x+s*25,z-26);
-  for(const u of [-22,22])box(x+u,.15,z+s*26,2.1,.44,.58,'#716251')
+  for(const u of [-22,22])parklet27(x+u,z+s*26,s,i*7+j*3+(u>0?1:0)+(s>0?5:0))
  }
  footLoop17(x,z,29.2,29.2,name,shops>0,true);
 }

@@ -1,10 +1,12 @@
 # Harbor City
 
-Private development repository. Web v22 in web/, UE5 v29 in ue5/. Native source requires Unreal Engine 5.6.
+Private development repository. Web 27.2 in web/, UE5 v29 in ue5/. Native source requires Unreal Engine 5.6.
 
 See each project README for setup, controls and limitations.
 
 ## Development
+
+- development/web27 contains the Web 27.2 preview. The previous web checkpoint is development/web26.
 
 - `main` / tags `web-v22` and `ue5-v29`: immutable import checkpoint.
 - `development/quality-pass`: Web 23 and UE5 checkpoint 30.

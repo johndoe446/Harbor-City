@@ -21,6 +21,12 @@ run(`{
  assert.equal(photoState26.lens,85);assert.notEqual(photoState26.light,look10);
  $('exitPhoto').onclick();assert(!photoState26&&!paused);
  assert.deepEqual(saved,[camYaw,camPitch,graphics,qualityScale,look10,day,weather,cameraMode]);
- for(const n of [1,2,4]){prefs26.weather=n;vertices=[];showers26(()=>true);assert(vertices.length>=n*27*rainDrops.length&&vertices.every(Number.isFinite))}
+ // A roof now intercepts drops. Check exact unobstructed counts separately.
+ const oldDrops=rainDrops;
+ rainDrops=oldDrops.map(d=>({...d,y:2}));
+ const oldGrid=new Map(obstacleGrid);obstacleGrid.clear();
+ for(const n of [1,2,4]){prefs26.weather=n;vertices=[];showers26(()=>true);assert.equal(vertices.length,n*27*rainDrops.length);assert(vertices.every(Number.isFinite))}
+ for(const [key,bucket] of oldGrid)obstacleGrid.set(key,bucket);
+ rainDrops=oldDrops;vertices=[];showers26(()=>true);assert(vertices.length>0&&vertices.every(Number.isFinite));
  console.log('PASS 673 shop cases, clear doorways, display settings, photo isolation and rain density')
 }`)

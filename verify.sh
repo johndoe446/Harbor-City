@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
  cd web
  npm --prefix tools ci --ignore-scripts
  npm run build
- for test in damage simulation doors region neighborhood circuit coastrun media graphics26 barber26 venues26 material25 boot25 modes24 online24 network; do
+ for test in damage simulation doors region neighborhood circuit coastrun media particles27 physics27 presentation27 graphics26 barber26 venues26 material25 boot25 modes24 online24 network; do
    node "tests/$test.cjs"
  done
 )

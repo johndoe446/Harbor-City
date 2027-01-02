@@ -199,10 +199,11 @@ function showers26(visible){
   let x=p.x+((a.x+72+i*13.3)%48)-24,z=p.z+((a.z+72+i*17.31)%48)-24;
   const y=(a.y+5.762*i)%18;
   if(!visible({x,z},1,34))continue;
+  const top=rainSurface27(x,z);if(y<top)continue;
   const drift=weather==='STORM'?.17:.058;
   tri([x,y,z],[x+.014,y,z+.014],[x+drift,y+.45,z+.064],[0,1,0],'#b4cad4');
-  if(y<.67&&i&&Math.abs(x-p.x)<13&&Math.abs(z-p.z)<13){
-   const h=.18+.13*y;
+  if(y-top<.49&&i&&Math.abs(x-p.x)<13&&Math.abs(z-p.z)<13){
+   const h=top+.015+.13*(y-top);
    tri([x-.063,h,z],[x,h+.082,z+.04],[x+.07,h,z],[0,1,0],'#b2c9da')
   }
  }

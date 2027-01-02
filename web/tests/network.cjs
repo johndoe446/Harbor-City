@@ -52,6 +52,7 @@ async function main(){
  await move(b,25.7,11.6);await action(b,'ride');assert(b.me[8]);
  await poll(a,[1,0,0,false]);await sleep(300);await poll(a);await poll(b);
  assert(b.me[1]>27&&b.me[8]);assert.equal(b.state.car[6],a.id);
+ assert.equal(b.state.car.length,13);assert(b.state.car[10]>0&&b.state.car[11]>=1&&Number.isFinite(b.state.car[12]));
  assert(Math.abs(b.me[1]-b.state.players.find(q=>q[0]===a.id)[1])<.01);
  await send({token:a.token,leave:true});await sleep(60);await poll(b);assert(!b.state.car[6]);
  const again=await join(0,a.token);assert.equal(again.id,a.id);await sleep(60);await poll(again);

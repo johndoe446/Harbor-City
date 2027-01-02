@@ -1,3 +1,16 @@
+# Web 27.2 • January 2, 2027
+
+- Added swept particle collisions with ground and indexed static scenery, per-effect impact responses and roof-aware rain.
+- Added automated tests for tunneling, clearance, particle cleanup and rain visibility.
+
+# Web 27.1 • January 2, 2027
+
+- Added a 90 Hz joint solver for pedestrian falls, weighted links, ground friction and a recovery blend.
+- Added deterministic Voronoi window fracture, local debris and persistent glass states tied to vehicle damage and repair.
+- Added a skyline relief and an image conversion tool for baking a square surface and material channels.
+- Web 27 checkpoint added live cockpit gauges, wiper animation, steering, synchronized crew instruments, near car body detail, improved portraits and framing, benches, trees and coastal birds.
+- Reduced distant shadow geometry. Versioned the asset cache and preserved existing save keys.
+
 # Web 26 · Market Street
 
 - Updated the WebGL 1 renderer with layered moving clouds, filtered surface detail, masonry, irregular asphalt seams, water normal interference, puddle ripples, a dielectric paint highlight and simplified indoor corner shading. The existing GGX, sky map, local probes and planar pass remain in use.

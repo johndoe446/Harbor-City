@@ -95,7 +95,7 @@
  }
  const pose=q=>[q.id,+q.x.toFixed(3),+q.z.toFixed(3),+q.a.toFixed(3),+(q.step%TAU).toFixed(2),+q.gait.toFixed(2),q.shirt,q.skin,!!q.car,q.wave>elapsed,q.name,q.style||0,q.cut||0,q.nails||0];
  function snapshot(q){
-  const car=[van.x,van.z,van.a,van.speed,van.damage,van.fuel,van.owner?.id||0,van.modelId,zones22(van),Math.round(100*van.grime26)];
+  const car=[van.x,van.z,van.a,van.speed,van.damage,van.fuel,van.owner?.id||0,van.modelId,zones22(van),Math.round(100*van.grime26),Math.round(van.rpm13||850),van.gear13||1,Math.round((van.steer||0)*100)];
   return {tick:Math.round(elapsed*30),day,weather,car,
    players:chars.map(pose),locals:people.filter(v=>dist(v,q)<105).map(pose),
    doors:[...moving18].filter(d=>dist(d,q)<110).map(d=>[d.id,d.open18,+d.slide.toFixed(2)])}

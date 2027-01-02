@@ -1,3 +1,33 @@
+# Harbor City Web 27.2 • Private development preview
+
+Open Harbor-City-Story27.html in a desktop WebGL browser for offline Story Mode. The Pages archive contains a static build with index.html at its root. Extract the Web27 archive for the server, readable source, tests, tools and web media. Follow README.md for Node 24 local crew play. This branch is based on development/web26. Switch back to that branch to recover the previous game. Back up the SQLite database while stopped and keep the same browser origin for existing local saves.
+
+## Changes and verification
+
+The Web 27 checkpoint added real instrument geometry, first-person steering and rain wipers, crew dashboard data, close-up car and character detail, framing, benches and tree planters. The Web 27.1 checkpoint added an image-derived checkout emblem, jointed falls and Voronoi fracture. Web 27.2 adds continuous segment tests for effects against indexed scenery and ground. A test moving a spark five metres through a four-centimetre barrier in a single update failed before implementation and passed afterwards. Roof and clearance tests passed. The previous rain test required every drop to draw even through roofs. The updated test counts all four unobstructed layers and checks roof occlusion separately.
+
+The production bundle compiled and its service worker and standalone script passed syntax checks. A Node browser adapter exercised the embedded boot and geometry initialization. The regression campaign covered 19 distinct suites across these checkpoints. The 27.1 pass included all 8,908 entrance checks and two independent HTTP clients, a shared vehicle, reconnect, purchase deduplication and database restart. Short local load runs reached 32 scripted clients. Those are not independent browsers or a capacity certification. Shared driving uses the existing private server. Glass debris and ragdoll poses are local effects and are not replicated.
+
+### Matched render submissions
+
+| High preset, 960 × 540 | Web 26 triangles | Web 27.2 triangles | Draw calls in both |
+|---|---:|---:|---:|
+| Driver | 76,915 | 87,114 | 145 |
+| Avenue | 70,706 | 81,094 | 132 |
+| Parked car | 78,566 | 87,489 | 145 |
+
+Offline Node command capture and Mesa GLES replay, including auxiliary passes. Screens are renderer frames without browser overlays. The portrait camera changed framing. The first avenue pass submitted 91,391 triangles. Coarser distant shadow casters saved 10,297 of those, with the tradeoff of less distant fine shadow detail. The final bundle grew from 317,719 to 359,616 bytes. No trustworthy live FPS, GPU memory, or device-level performance data. No browser, iPhone, Mac, live hosting or UE5 validation in this pass.
+
+### Scope and known issues
+
+- Vehicle windows use 45 clipped cells per pane or half pane. At 50 regional damage the cracks appear, at 70 the interior cells separate. The damage record reproduces the glass state after loading. Up to 96 cosmetic shards can be active for 2.6 seconds. Panels are estimates and the cabin remains simplified.
+- Nearby pedestrian impacts use 17 constrained points, a 90 Hz accumulator and a short recovery blend. Limits approximate joints. The simulation uses a floor plane and can intersect scenery or the vehicle. No self collision, player ragdoll or full skeletal deformation.
+- Sparks, dust, smoke, spray and fragments use static obstacle bounds. Rain checks height at the drop position. Moving objects, sloped roof triangles, particle pairs and fluid interactions remain outside this solver.
+- The 40 × 40 relief is a height field. Its PBR channels are estimates from the original icon, with zero metallic for ceramic. It cannot recover hidden geometry or real measured materials. The asset is visible in selected shops. The broader city and characters remain stylized.
+- No public release. Further work includes independent browser testing, device profiling, moving collision surfaces, character rigging, better cabin geometry and a full release review.
+
+---
+
 # Harbor City Web 26 development build
 
 Status — private development only. The original Web 25 remains on development/web25. This build uses WebGL 1 and JavaScript, with a separate Node 24 and SQLite server. UE5 was unchanged. No hosting or public launch.

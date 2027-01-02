@@ -1,6 +1,6 @@
 # Private crew | Development server
 
-The static private game and the server edition use the same Web 26 client (crew wire protocol 19). The static host cannot run a long-lived Node process. HARBOR CITY ONLINE appears when the included Node server serves the client. The four-slot server is for trusted local play. No public session, subscription or third-party account is required.
+The static private game and the server edition use the same Web 27.1 client (crew wire protocol 19). The static host cannot run a long-lived Node process. HARBOR CITY ONLINE appears when the included Node server serves the client. The four-slot server is for trusted local play. No public session, subscription or third-party account is required.
 
 ## Start locally
 

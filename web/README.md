@@ -1,4 +1,4 @@
-# Harbor City | Web 26
+# Harbor City | Web 27.2
 
 The production build loads in stages and prepares surface textures and reflections before the menu. Touch and lower-memory devices use a 256-square detail map and 512 × 256 sky. Other devices use 512-square detail and a 1024 × 512 sky. HTTPS builds reuse generated maps when cache storage is available. Local files regenerate them. No artificial minimum loading delay.
 
@@ -30,7 +30,7 @@ Drive into obstacles or vehicles to accumulate localized collision damage. Stop 
 
 Select Walk Downtown and open Coast Provisions using F or the interaction prompt. Daybreak Market is on the same block. See RELEASE.md for limitations. Web 20 is retained at bf5feca379b13f3adb724b341a0fe404f56a3020.
 
-Development build, December 31, 2026. This branch uses JavaScript, WebGL, Canvas 2D and Web Audio. Node 24 and SQLite power an optional private crew server. The prior Site version and Git revision 5b23a90516d55ef3c02620974020d1fee43f2b98 retain the Web 19 source, build and media. The UE branch remains separate.
+Development build, January 2, 2027. This branch uses JavaScript, WebGL, Canvas 2D and Web Audio. Node 24 and SQLite power an optional private crew server. The prior Site version and Git revision 5b23a90516d55ef3c02620974020d1fee43f2b98 retain the Web 19 source, build and media. The UE branch remains separate.
 
 ## Start playing
 
@@ -72,3 +72,18 @@ The compiled game lives in dist with index.html as the entry point. For standalo
 Solo uses two browser-local slots. Story uses harbor-city-save. Walk Downtown and Quick Drive share harbor-drive-16. Starting fresh and saving replaces that slot. Save from Pause. Purchases and selected events also save. Web 19 stores a previous valid record with a .backup suffix and attempts recovery on malformed JSON or rejected records. Legacy saves without neighborhood data load with an empty portfolio. Local settings use hc-access19. Room caches rebuild from state. These keys are scoped to the browser origin. Clearing site data can permanently remove saves. Story progress still resumes from the chapter boundary. Full save conflict resolution, cloud recovery and rollback of every world entity remain open.
 
 For rollback use the existing Web 19 version or a separate checkout of its commit. Retain the Web 19 save pair first. Older code does not understand the additional addresses or tour fields. Use the corresponding server database and source version together. See RELEASE.md for exact scope, test method and blockers.
+
+## Collision and relief tools
+
+Use first-person view while driving for live speed, gear, fuel and engine gauges. Heavy hits break the glass in the affected zone. Repair the vehicle to restore it. In Story Mode look for the raised skyline crest at selected checkout counters. Online venues include the barber and nail studio.
+
+The prebuilt game includes the crest. To rebake it, install Pillow in a Python 3 environment and run the commands below from the web project. The optional height image must be aligned with your source. Images are center-cropped to square. Omit the height argument to derive relief from luminance.
+
+```sh
+python3 tools/relief27.py dist/icon-192.png src/relief27.js --export /tmp/crest
+npm run build
+```
+
+The export is an open OBJ surface plus base, height, tangent normal and occlusion/roughness/metallic PNG maps. Assign the maps in your 3D editor. The bundled WebGL version uses world-oriented normals and vertex samples. On the low tier the simplified lighting path bypasses the glaze roughness.
+
+To reproduce frame captures use a machine with Mesa EGL, GLES2, Python Pillow, Node 24 and @napi-rs/canvas available to Node. Run `bash tools/frames27.sh /tmp/hc-frames`. Use an empty output directory. Only replay locally generated trusted traces.

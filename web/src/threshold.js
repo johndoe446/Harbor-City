@@ -190,6 +190,7 @@ function room18(q){
   for(let i=-5;i<=5;i++)prop(i*.407,v-.54,.035,.02,.31,.86,accent);
   if(q.shop){
    for(let i=0;i<3;i++){
+    if(i===1&&(q.venue26||q.seed%7===0))continue;
     const u=(i-1)*1.85;
     prop(u,v-.578,.95,.06,.67,.36,tones19[i]);
     for(let j=0;j<=i;j++)prop(u+(j-i/2)*.16,v-.62,.067,.035,.755,.18,ivory)
@@ -229,6 +230,7 @@ function room18(q){
    }else shelves(k*(a-.56),b-2.24)
   }
   if(q.shop){
+   if(q.venue26||q.seed%7===0)crest27(q,v);
    const clerk=coords18(q,0,v+1.13);
    const person={...clerk,a:angle(clerk,{x:q.fx,z:q.fz}),step:0,gait:0,shirt:accent,skin:q.seed%3?'#aa704d':'#e1ad8f',pants:dark,hair:'#41302b',height:1,shape:1,styleIndex:1};
    human(person);blocks.push({u:0,v:v+1.13,w:.3,d:.3})
@@ -296,4 +298,26 @@ function yield18(b,dt){
  const dx=front.axis?0:d,dz=front.axis?d:0;
  if(!bodyBlock(b,b.x+dx,b.z+dz))moveEntity(b,dx,dz);
  else moveEntity(b,-dx,-dz)
+}
+
+// Raised ceramic crest on the front of the shop counter.
+// Sampling the baked texels at mesh vertices avoids another texture unit.
+function crest27(q,b){
+ if(noGpu20)return;
+ const [n,data]=relief27,grid=[];
+ const flip=q.axis?-q.side:q.side;
+ block18(q,0,.395,b-.65,.74,.74,.08,'#b2854f');
+ for(let i=0;i<n*n;i++){
+  const pick=k=>parseInt(data.slice(18*i+2*k,18*i+2*k+2),16)/255;
+  const pos=coords18(q,flip*(i%n/(n-1)-.5)*.69,b-.696-pick(3)*.055);
+  const x=(pick(4)*2-1)*flip,y=pick(5)*2-1,z=(pick(6)*2-1)*q.side;
+  const green=100+Math.round(pick(8)*63)+.9*pick(1);
+  grid.push([[pos.x,1.11-Math.floor(i/n)/(n-1)*.69,pos.z],q.axis?[z,y,x]:[x,y,z],[pick(0),green,pick(2)]]);
+  // Bake small cavity occlusion directly into the glaze.
+  const c=grid[i][2],ao=pick(7);
+  c[0]*=ao;c[2]*=ao;c[1]=Math.floor(green)+(green%1)*ao
+ }
+ for(let i=0;i<n*(n-1);i++)if(i%n<n-1){
+  for(const j of [i,i+n,i+1,i+1,i+n,i+n+1])vert(...grid[j])
+ }
 }

@@ -118,26 +118,68 @@ function payTicket9(flee){
 }
 
 const fallen9=new Map();
-function fall9(q,a){
- const s=Math.sin(a),c=Math.cos(a),parts=[[0,1.62],[0,1.30],[0,.85],[-.4,.93],[.4,.93],[-.2,.2],[.2,.2]];
- const joints=parts.map(([u,y])=>({x:u*c,y,z:-u*s,px:u*c-s*y*.04,py:y-.028,pz:-u*s-c*y*.04}));
- const links=[[0,1],[1,2],[1,3],[1,4],[2,5],[2,6],[0,2],[3,4]].map(([i,j])=>[i,j,Math.hypot(parts[i][0]-parts[j][0],parts[i][1]-parts[j][1])]);
- fallen9.set(q,{joints,links});
+const step27=1/90;
+function fall9(q,a,speed=10){
+ const joints=[],links=[],s=Math.sin(q.a||0),c=Math.cos(q.a||0),floor=sole26(q),h=q.height||1;
+ function joint(u,y,v,r,w){
+  const x=(c*u+s*v)*h,z=(c*v-s*u)*h,k=clamp(speed*.13,.6,3.7)*step27;
+  const impulse=k*(.35+.8*y+u*.9);
+  joints.push({x,y:floor+y*h,z,r:r*h,w,px:x-Math.sin(a)*impulse,py:floor+y*h-k*.47,pz:z-Math.cos(a)*impulse})
+ }
+ function bone(i,k,min=1,max=1){
+  const u=joints[i],v=joints[k],d=Math.hypot(u.x-v.x,u.y-v.y,u.z-v.z);links.push([i,k,max*d,min*d])
+ }
+ joint(0,1.52,0,.136,.6);joint(0,1.24,0,.167,.22);joint(0,.82,0,.15,.19);
+ bone(0,1);bone(1,2);bone(0,2,.88);
+ for(const side of [-1,1]){
+  let i=joints.length;
+  joint(side*.20,1.25,0,.094,.5);joint(side*.273,1,-.06,.071,.85);joint(side*.31,.78,.07,.058,1);
+  joint(side*.097,.82,0,.099,.4);joint(side*.112,.47,.08,.09,.62);joint(side*.112,.11,0,.082,.88);joint(side*.112,.075,.157,.066,1);
+  bone(1,i);bone(2,i);bone(0,i,.8,1.16);bone(i,i+1);bone(i+1,i+2);bone(i,i+2,.3,1.03);
+  bone(2,i+3);bone(1,i+3);bone(i,i+3);bone(i+3,i+4);bone(i+4,i+5);bone(i+5,i+6);
+  bone(i+3,i+5,.36,1.022);bone(i+4,i+6,.78,1.19);bone(i+4,1,.56,1.07)
+ }
+ bone(3,10);bone(6,13);bone(3,13);bone(10,6);bone(7,14,.77,3.2);
+ if(fallen9.size>=24&&!fallen9.has(q))fallen9.delete(fallen9.keys().next().value);
+ fallen9.set(q,{joints,links,floor,carry:0,rest:joints.map(j=>[j.x,j.y,j.z])})
 }
 function tickFalls9(dt){
- for(let [q,{joints,links}] of fallen9){
-  if(!q.stumble||dist(q,p)>100){fallen9.delete(q);continue}
-  for(let j of joints){for(let k of ['x','y','z']){let v=j[k];j[k]+=(v-j['p'+k])*.96;j['p'+k]=v}j.y-=dt*dt*10}
-  for(let t=0;t<5;t++){
-   for(let [i,k,l] of links){let a=joints[i],b=joints[k],f=(1-l/Math.max(.001,Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)))*.5;
-    for(let key of ['x','y','z']){let d=(a[key]-b[key])*f;a[key]-=d;b[key]+=d}}
-   for(let j of joints)j.y=Math.max(.23,j.y)
+ for(const [q,rig] of fallen9){
+  if(!(q.stumble>0)||dist(q,p)>100){fallen9.delete(q);continue}
+  const {joints,links,floor}=rig;
+  rig.carry+=Math.min(.1,dt);
+  while(rig.carry>=step27){
+   rig.carry-=step27;
+   for(const j of joints){
+    const x=j.x,y=j.y,z=j.z,drag=y<=floor+j.r+.001?.79:.993;
+    j.x+=(x-j.px)*drag;j.z+=(z-j.pz)*drag;j.y+=(y-j.py)*.993-9.81*step27*step27;
+    j.px=x;j.py=y;j.pz=z
+   }
+   for(let pass=0;pass<9;pass++){
+    for(const [i,k,hi,lo] of links){
+     const a=joints[i],b=joints[k],x=a.x-b.x,y=a.y-b.y,z=a.z-b.z,d=Math.sqrt(x*x+y*y+z*z);
+     if(d<1e-7||d>=lo&&d<=hi)continue;
+     const f=(1-clamp(d,lo,hi)/d)/(a.w+b.w),u=f*a.w,v=f*b.w;
+     a.x-=x*u;a.y-=y*u;a.z-=z*u;b.x+=x*v;b.y+=y*v;b.z+=z*v
+    }
+    for(const j of joints)if(j.y<floor+j.r)j.y=floor+j.r
+   }
+   for(const j of joints)if(j.y<=floor+j.r+.0001&&j.py>j.y)j.py=j.y-(j.py-j.y)*.12
   }
  }
 }
 function drawFall9(q){
- let pts=fallen9.get(q).joints.map(j=>[q.x+j.x,j.y,q.z+j.z]);orb(...pts[0],.15,.17,.15,q.skin);
- for(let [i,j] of [[0,1],[1,2],[1,3],[1,4],[2,5],[2,6]])tube(pts[i],pts[j],j===2?.19:.089,j===2?.17:.065,i===2?q.pants:q.shirt)
+ const {joints,rest}=fallen9.get(q),t=clamp(1-q.stumble/.47,0,1),u=t*t*(3-2*t);
+ const v=joints.map((j,i)=>[q.x+lerp(j.x,rest[i][0],u),lerp(j.y,rest[i][1],u),q.z+lerp(j.z,rest[i][2],u)]);
+ shadowEllipse(v[2][0],v[2][2],.38,.69,q.a);
+ orb(...v[0],.117,.144,.122,q.skin);orb(v[0][0],v[0][1]+.093,v[0][2],.121,.072,.125,q.hair||'#342722');
+ tube(v[0],v[1],.07,.08,q.skin);tube(v[1],v[2],.181,.155,q.shirt);
+ tube(v[3],v[10],.093,.093,q.shirt);tube(v[6],v[13],.109,.109,q.pants);
+ for(const i of [3,10]){
+  tube(v[i],v[i+1],.089,.068,q.shirt);tube(v[i+1],v[i+2],.066,.043,q.skin);
+  orb(...v[i+2],.05,.063,.05,q.skin);tube(v[i+3],v[i+4],.104,.085,q.pants);
+  tube(v[i+4],v[i+5],.087,.062,q.pants);tube(v[i+5],v[i+6],.081,.067,'#283337')
+ }
 }
 let clip9={},loading9=null,gig9=-100;
 function magazine9(){return active+'-'+currentEquipment().id}

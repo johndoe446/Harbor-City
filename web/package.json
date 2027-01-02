@@ -1,1 +1,1 @@
-{"name":"harbor-city-crew","version":"26.0.0","private":true,"engines":{"node":">=24"},"scripts":{"dev":"node server/run.cjs --preview","start":"node server/run.cjs","build":"node tools/build.cjs"}}
+{"name":"harbor-city-crew","version":"27.2.0","private":true,"engines":{"node":">=24"},"scripts":{"dev":"node server/run.cjs --preview","start":"node server/run.cjs","build":"node tools/build.cjs"}}

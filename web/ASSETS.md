@@ -26,3 +26,7 @@ All Web 19 additions are local procedural code. They introduce no downloaded art
 No additional music was composed or downloaded. An inventory is not a commercial rights clearance. Retain source records, obtain licenses or replace unresolved assets before public distribution.
 
 Web 21 adds original programmatically drawn shop artwork, lettering via browser system fonts, shelf displays, wood grain, pavement and skyline approximation in src/quay.js. Architecture, door panels and cross-body bags are generated in code. No new external media or distributed fonts.
+
+## Web 27.1
+
+The skyline relief is generated from the project's own dist/icon-192.png using tools/relief27.py. Its baked samples live in src/relief27.js. Window cells, loose glass, park benches, tree crowns, seabirds, wheel rims around the fenders, cockpit gauges, face and body meshes are generated in code. No external game assets or new runtime libraries were added. Pillow and @napi-rs/canvas are optional local tooling and are not distributed. Existing media and attribution entries remain in effect.

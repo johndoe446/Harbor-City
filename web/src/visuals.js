@@ -59,19 +59,6 @@ function propMesh(origin,a,style,scale=1,flash=0){
 }
 function heldPosition(q,compact=true){let s=Math.sin(q.a),c=Math.cos(q.a),z=compact?.38:.40;return [q.x-.15*c+z*s,1.13,q.z+.15*s+z*c]}
 function drawHeldEquipment(q){let w=equipment.find(v=>v.id===loadout[active])||equipment[0];if(w.shape==='none')return;let kick=Math.max(0,1-(elapsed-lastShot)/.13);let at=heldPosition(q,w.shape==='compact');at[1]-=reloadMotion9()*.39+(cover9?.34:0);at[2]-=Math.cos(q.a)*kick*.045;at[0]-=Math.sin(q.a)*kick*.045;propMesh(at,q.a,w.shape,1,kick>.64?kick:0)}
-function drawCockpit(W,H){
- // Dashboard, instrument cluster, front pillars and driver hands in a separate camera-space view.
- let wide=Math.max(1,W/H),baseY=-.55;
- box(0,baseY,.95,2.45,.27,.6,'#29353c');box(0,-.32,1.08,2.35,.075,.38,'#45535b');
- box(-.36,-.29,.91,.44,.15,.105,'#141f26');box(-.36,-.25,.842,.37,.075,.025,'#657c80');
- for(let i=0;i<9;i++)box(-.51+i*.036,-.232,.823,.015,.021,.01,i<6?'#ebd6a4':'#d97059');
- for(let k of [-1,1]){tube([k*.79,-.32,.73],[k*1.04,.56,.96],.045,.047,'#3a464d');box(k*.82,-.42,.76,.30,.15,.32,'#38444a')}
- let center=[-.37,-.36,.66],r=.163;for(let i=0;i<18;i++){let a=i*TAU/18,b=(i+1)*TAU/18;const pt=t=>[center[0]+Math.cos(t)*r,center[1]+Math.sin(t)*r,center[2]];tube(pt(a),pt(b),.018,.018,'#303b43')}
- box(center[0],center[1]-.04,center[2],.15,.075,.036,'#39434b');
- tube([-.6,-.68,.55],[-.53,-.36,.63],.063,.051,p.shirt);tube([-.53,-.36,.63],[-.51,-.31,.66],.049,.046,p.skin);
- tube([-.12,-.69,.52],[-.23,-.36,.63],.063,.051,p.shirt);tube([-.23,-.36,.63],[-.25,-.31,.66],.049,.046,p.skin);
- let hood=box(0,-.37,2.03,1.85,.05,1.1,p.car.col);
-}
 function drawFirstPersonView(W,H){
  if(!firstPerson())return;
  vertices=[];
@@ -116,7 +103,7 @@ function sceneShadows(W,H,sun,enabled){
   gl.bindFramebuffer(gl.FRAMEBUFFER,s.fbo);gl.viewport(0,0,s.size,s.size);gl.clearColor(1,1,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.BLEND);gl.useProgram(s.prog);gl.uniformMatrix4fv(s.light,false,s.vp);
   gl.enableVertexAttribArray(s.pos);
   const inLight=frustum15(s.vp);
-  for(let group of [tiles,loadedSectors])for(let q of group.values())if((q.large||Math.hypot(q.x-cx,q.z-cz)<225)&&(group!==tiles||inLight(q))){gl.bindBuffer(gl.ARRAY_BUFFER,q.buffer);gl.vertexAttribPointer(s.pos,3,gl.FLOAT,false,36,0);gl.drawArrays(gl.TRIANGLES,0,q.count)}
+  for(let group of [tiles,loadedSectors])for(let q of group.values())if((q.large||Math.hypot(q.x-cx,q.z-cz)<225)&&(group!==tiles||inLight(q))){gl.bindBuffer(gl.ARRAY_BUFFER,q.buffer);gl.vertexAttribPointer(s.pos,3,gl.FLOAT,false,36,0);const coarse=group===tiles&&!q.large&&Math.hypot(q.x-cx,q.z-cz)>q.radius+38;gl.drawArrays(gl.TRIANGLES,0,coarse?q.coarse16:q.count)}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.enable(gl.BLEND);gl.useProgram(pr);
  }
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,s.texture);gl.uniform1i(loc.shadowMap,0);gl.uniformMatrix4fv(loc.lightVP,false,s.vp);gl.uniform1f(loc.shadowStrength,.64);
